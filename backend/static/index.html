@@ -1,933 +1,687 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>BugSense | Intelligent Bug Diagnosis</title>
-
+<title>BugSense | Intelligent Bug Diagnosis Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap');
-
-:root {
-    --bg: #f5f7fb;
-    --surface: #ffffff;
-    --sidebar: #111827;
-    --text: #172033;
-    --muted: #788397;
-    --border: #e8edf4;
-    --primary: #635bdb;
-    --primary-light: #eeedff;
-    --green: #159b73;
-    --red: #e45454;
-    --orange: #dc8a2b;
-}
-
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-}
-
-body {
-    font-family: 'DM Sans', sans-serif;
-    background: var(--bg);
-    color: var(--text);
-}
-
-.app {
-    display: flex;
-    min-height: 100vh;
-}
-
-/* SIDEBAR */
-.sidebar {
-    width: 245px;
-    background: var(--sidebar);
-    color: white;
-    padding: 28px 18px;
-    display: flex;
-    flex-direction: column;
-    flex-shrink: 0;
-}
-
-.logo {
-    display: flex;
-    align-items: center;
-    gap: 11px;
-    padding: 0 10px;
-    margin-bottom: 48px;
-}
-
-.logo-icon {
-    width: 39px;
-    height: 39px;
-    background: linear-gradient(135deg, #887dff, #574bd1);
-    border-radius: 12px;
-    display: grid;
-    place-items: center;
-    font-size: 21px;
-}
-
-.logo h2 {
-    font-family: 'Space Grotesk', sans-serif;
-    font-size: 21px;
-}
-
-.logo span {
-    color: #a69fff;
-}
-
-.menu-label {
-    color: #8993a7;
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 1.5px;
-    padding: 0 12px;
-    margin-bottom: 13px;
-}
-
-.nav-item {
-    display: flex;
-    align-items: center;
-    gap: 13px;
-    padding: 13px 14px;
-    margin-bottom: 7px;
-    border-radius: 10px;
-    color: #b9c1d0;
-    font-size: 13px;
-    text-decoration: none;
-}
-
-.nav-item.active {
-    background: #292b49;
-    color: #bcb6ff;
-}
-
-.nav-item .nav-icon {
-    font-size: 17px;
-}
-
-.sidebar-bottom {
-    margin-top: auto;
-    background: #1d2637;
-    padding: 17px;
-    border-radius: 13px;
-}
-
-.sidebar-bottom p {
-    color: #c5cede;
-    font-size: 12px;
-    line-height: 1.6;
-}
-
-.sidebar-bottom strong {
-    display: block;
-    color: white;
-    margin-bottom: 6px;
-}
-
-/* MAIN */
-.main {
-    flex: 1;
-    min-width: 0;
-}
-
-.topbar {
-    height: 76px;
-    background: white;
-    border-bottom: 1px solid var(--border);
-    padding: 0 38px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-}
-
-.breadcrumb {
-    font-size: 13px;
-    color: var(--muted);
-}
-
-.breadcrumb strong {
-    color: var(--text);
-}
-
-.top-right {
-    display: flex;
-    align-items: center;
-    gap: 15px;
-}
-
-.status {
-    background: #e9f8f1;
-    color: #159b73;
-    padding: 8px 12px;
-    border-radius: 30px;
-    font-size: 11px;
-    font-weight: 700;
-}
-
-.status::before {
-    content: "";
-    display: inline-block;
-    width: 7px;
-    height: 7px;
-    background: #159b73;
-    border-radius: 50%;
-    margin-right: 7px;
-}
-
-.avatar {
-    width: 36px;
-    height: 36px;
-    border-radius: 50%;
-    background: #e9e7ff;
-    color: #635bdb;
-    display: grid;
-    place-items: center;
-    font-weight: 800;
-}
-
-.content {
-    padding: 35px 38px;
-    max-width: 1450px;
-    margin: auto;
-}
-
-.heading {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 27px;
-    gap: 15px;
-}
-
-.heading h1 {
-    font-family: 'Space Grotesk', sans-serif;
-    font-size: 27px;
-    margin-bottom: 7px;
-}
-
-.heading p {
-    color: var(--muted);
-    font-size: 13px;
-}
-
-.date-label {
-    background: white;
-    border: 1px solid var(--border);
-    padding: 10px 15px;
-    border-radius: 9px;
-    color: #69758a;
-    font-size: 12px;
-}
-
-/* STAT CARDS */
-.stats {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 17px;
-    margin-bottom: 25px;
-}
-
-.stat-card {
-    background: white;
-    border: 1px solid var(--border);
-    padding: 21px;
-    border-radius: 14px;
-}
-
-.stat-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    color: var(--muted);
-    font-size: 12px;
-}
-
-.stat-icon {
-    width: 35px;
-    height: 35px;
-    border-radius: 10px;
-    display: grid;
-    place-items: center;
-    font-size: 17px;
-}
-
-.purple { background: #efedff; }
-.orange { background: #fff3e3; }
-.red { background: #ffeded; }
-.green { background: #e8f8f1; }
-
-.stat-card h2 {
-    font-family: 'Space Grotesk', sans-serif;
-    font-size: 28px;
-    margin-top: 15px;
-}
-
-.stat-card small {
-    color: var(--muted);
-    font-size: 11px;
-}
-
-/* MAIN GRID */
-.dashboard-grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1.35fr) minmax(320px, 0.85fr);
-    gap: 20px;
-    align-items: start;
-}
-
-.panel {
-    background: white;
-    border: 1px solid var(--border);
-    border-radius: 15px;
-    padding: 23px;
-    margin-bottom: 20px;
-}
-
-.panel-heading {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 22px;
-}
-
-.panel-heading h3 {
-    font-family: 'Space Grotesk', sans-serif;
-    font-size: 16px;
-}
-
-.panel-heading p {
-    color: var(--muted);
-    font-size: 11px;
-    margin-top: 5px;
-}
-
-/* FORM */
-.form-group {
-    margin-bottom: 17px;
-}
-
-.form-group label {
-    display: block;
-    font-size: 12px;
-    font-weight: 700;
-    margin-bottom: 8px;
-}
-
-.required {
-    color: var(--red);
-}
-
-input, textarea, select {
-    width: 100%;
-    padding: 12px 13px;
-    border: 1px solid #e2e7ef;
-    border-radius: 9px;
-    background: #fbfcfe;
-    color: var(--text);
-    font-family: inherit;
-    font-size: 12px;
-    outline: none;
-    transition: 0.2s;
-}
-
-input:focus, textarea:focus, select:focus {
-    border-color: var(--primary);
-    background: white;
-    box-shadow: 0 0 0 3px #635bdb12;
-}
-
-textarea {
-    resize: vertical;
-    min-height: 95px;
-    line-height: 1.6;
-}
-
-.field-row {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 14px;
-}
-
-.upload-area {
-    border: 1.5px dashed #cbd1e2;
-    border-radius: 10px;
-    padding: 19px;
-    text-align: center;
-    background: #fafaff;
-}
-
-.upload-area input {
-    border: none;
-    background: transparent;
-    margin-top: 9px;
-    padding: 5px;
-}
-
-.upload-area p {
-    font-size: 12px;
-    font-weight: 600;
-}
-
-.upload-area small {
-    color: var(--muted);
-    font-size: 10px;
-}
-
-.submit-btn {
-    width: 100%;
-    border: none;
-    border-radius: 9px;
-    background: linear-gradient(110deg, #7167e8, #5147c5);
-    color: white;
-    padding: 14px;
-    font-family: inherit;
-    font-size: 13px;
-    font-weight: 700;
-    cursor: pointer;
-    transition: 0.2s;
-}
-
-.submit-btn:hover {
-    transform: translateY(-1px);
-    box-shadow: 0 7px 18px #635bdb35;
-}
-
-.submit-btn:disabled {
-    opacity: 0.6;
-    cursor: wait;
-}
-
-#message {
-    display: none;
-    margin-top: 13px;
-    padding: 11px;
-    border-radius: 8px;
-    font-size: 12px;
-}
-
-/* RECENT REPORTS */
-.view-all {
-    border: none;
-    background: var(--primary-light);
-    color: var(--primary);
-    padding: 8px 11px;
-    border-radius: 7px;
-    font-size: 11px;
-    font-weight: 700;
-    cursor: pointer;
-}
-
-.report-list {
-    display: flex;
-    flex-direction: column;
-}
-
-.report {
-    padding: 16px 0;
-    border-bottom: 1px solid var(--border);
-}
-
-.report:last-child {
-    border-bottom: none;
-}
-
-.report-top {
-    display: flex;
-    justify-content: space-between;
-    gap: 10px;
-    align-items: flex-start;
-}
-
-.report h4 {
-    font-size: 13px;
-    margin-bottom: 6px;
-    overflow-wrap: anywhere;
-}
-
-.report p {
-    font-size: 11px;
-    color: var(--muted);
-    line-height: 1.6;
-    overflow-wrap: anywhere;
-}
-
-.report-meta {
-    display: flex;
-    gap: 8px;
-    flex-wrap: wrap;
-    margin-top: 11px;
-    align-items: center;
-}
-
-.tag {
-    padding: 5px 9px;
-    border-radius: 20px;
-    font-size: 10px;
-    font-weight: 700;
-}
-
-.tag-critical { background: #ffeded; color: #d74d4d; }
-.tag-high { background: #fff1e6; color: #d47b29; }
-.tag-medium { background: #fff8dc; color: #a77b12; }
-.tag-low { background: #e9f8f1; color: #16875f; }
-
-.report-id {
-    color: #9aa3b2;
-    font-size: 10px;
-}
-
-.empty-state {
-    text-align: center;
-    padding: 35px 10px;
-    color: var(--muted);
-    font-size: 12px;
-}
-
-.empty-state div {
-    font-size: 30px;
-    margin-bottom: 10px;
-}
-
-.footer {
-    text-align: center;
-    color: #9aa3b2;
-    font-size: 10px;
-    padding: 15px;
-}
-
-/* RESPONSIVE */
-@media(max-width: 1050px) {
-    .stats { grid-template-columns: repeat(2, 1fr); }
-    .dashboard-grid { grid-template-columns: 1fr; }
-}
-
-@media(max-width: 650px) {
-    .sidebar { width: 65px; padding: 20px 8px; }
-    .logo { padding: 0; justify-content: center; }
-    .logo h2, .menu-label, .nav-text, .sidebar-bottom { display: none; }
-    .nav-item { justify-content: center; padding: 13px 5px; }
-    .topbar { padding: 0 15px; }
-    .content { padding: 23px 14px; }
-    .heading { align-items: flex-start; flex-direction: column; }
-    .field-row { grid-template-columns: 1fr; gap: 0; }
-    .panel { padding: 17px; }
-    .stats { gap: 10px; }
-    .stat-card { padding: 14px; }
-    .stat-card h2 { font-size: 23px; }
-    .date-label { display: none; }
-}
+:root{
+  --bg:#0a0e1a;--bg2:#0f1424;--surface:#141a2e;--surface2:#1a2140;--border:#252d4a;--border2:#2e3658;
+  --text:#e8ecf4;--muted:#8b93a7;--muted2:#5a6380;
+  --primary:#7c6cf0;--primary2:#5b4cdb;--accent:#22d3ee;--violet:#a78bfa;
+  --green:#22c55e;--red:#ef4444;--orange:#f59e0b;--blue:#3b82f6;
+  --shadow:0 8px 32px rgba(0,0,0,.35);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{height:100%;}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);overflow-x:hidden;}
+.app{display:flex;min-height:100vh;}
+/* Sidebar */
+.sidebar{width:260px;background:linear-gradient(180deg,#0d1222 0%,#0a0e1a 100%);border-right:1px solid var(--border);padding:22px 16px;display:flex;flex-direction:column;flex-shrink:0;transition:width .25s,transform .25s;position:sticky;top:0;height:100vh;overflow-y:auto;}
+.sidebar.collapsed{width:72px;}
+.logo{display:flex;align-items:center;gap:12px;padding:0 8px;margin-bottom:28px;}
+.logo-mark{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,#7c6cf0,#22d3ee);display:grid;place-items:center;box-shadow:0 4px 16px rgba(124,108,240,.4);flex-shrink:0;}
+.logo-mark svg{width:22px;height:22px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+.logo-text{overflow:hidden;transition:opacity .2s;}
+.logo-text h2{font-family:'Inter',sans-serif;font-size:18px;font-weight:700;letter-spacing:-.3px;}
+.logo-text span{color:var(--accent);font-weight:700;}
+.sidebar.collapsed .logo-text{opacity:0;width:0;}
+.menu-label{color:var(--muted2);font-size:10px;font-weight:700;letter-spacing:1.6px;padding:0 12px;margin:18px 0 8px;white-space:nowrap;overflow:hidden;}
+.sidebar.collapsed .menu-label{opacity:0;}
+.nav-item{display:flex;align-items:center;gap:12px;padding:11px 12px;margin-bottom:4px;border-radius:10px;color:var(--muted);font-size:13px;font-weight:500;text-decoration:none;cursor:pointer;transition:.18s;border:1px solid transparent;white-space:nowrap;}
+.nav-item:hover{background:rgba(124,108,240,.08);color:var(--text);}
+.nav-item.active{background:linear-gradient(90deg,rgba(124,108,240,.18),rgba(34,211,238,.06));color:#fff;border-color:rgba(124,108,240,.25);box-shadow:inset 3px 0 0 var(--primary);}
+.nav-item svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;}
+.nav-text{transition:opacity .2s;}
+.sidebar.collapsed .nav-text{opacity:0;width:0;}
+.sidebar-bottom{margin-top:auto;background:rgba(124,108,240,.06);border:1px solid var(--border);padding:14px;border-radius:12px;}
+.sidebar-bottom strong{display:block;color:#fff;font-size:12px;margin-bottom:4px;}
+.sidebar-bottom p{color:var(--muted);font-size:11px;line-height:1.5;}
+.sidebar.collapsed .sidebar-bottom{display:none;}
+.collapse-btn{position:absolute;top:18px;right:-12px;width:24px;height:24px;border-radius:50%;background:var(--surface);border:1px solid var(--border);color:var(--muted);display:grid;place-items:center;cursor:pointer;font-size:12px;z-index:10;}
+/* Main */
+.main{flex:1;min-width:0;display:flex;flex-direction:column;}
+.topbar{height:64px;background:rgba(10,14,26,.7);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:0 28px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:5;}
+.breadcrumb{font-size:13px;color:var(--muted);}
+.breadcrumb strong{color:var(--text);}
+.top-right{display:flex;align-items:center;gap:14px;}
+.status-pill{background:rgba(34,197,94,.12);color:var(--green);padding:7px 12px;border-radius:30px;font-size:11px;font-weight:600;display:flex;align-items:center;gap:7px;border:1px solid rgba(34,197,94,.2);}
+.status-pill::before{content:"";width:7px;height:7px;background:var(--green);border-radius:50%;box-shadow:0 0 8px var(--green);}
+.avatar{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--accent));color:#fff;display:grid;place-items:center;font-weight:700;font-size:13px;}
+.content{padding:28px 32px;max-width:1600px;margin:0 auto;width:100%;}
+.section{display:none;animation:fadeIn .3s ease;}
+.section.active{display:block;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.heading{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:24px;gap:16px;flex-wrap:wrap;}
+.heading h1{font-family:'Inter',sans-serif;font-size:26px;font-weight:700;letter-spacing:-.5px;margin-bottom:4px;}
+.heading p{color:var(--muted);font-size:13px;}
+.btn{border:none;border-radius:10px;padding:10px 16px;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;transition:.18s;display:inline-flex;align-items:center;gap:8px;}
+.btn-primary{background:linear-gradient(110deg,var(--primary),var(--primary2));color:#fff;box-shadow:0 4px 16px rgba(124,108,240,.35);}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(124,108,240,.45);}
+.btn-primary:disabled{opacity:.6;cursor:wait;transform:none;}
+.btn-ghost{background:var(--surface);color:var(--text);border:1px solid var(--border);}
+.btn-ghost:hover{background:var(--surface2);border-color:var(--border2);}
+.btn-sm{padding:7px 12px;font-size:11px;}
+.date-label{background:var(--surface);border:1px solid var(--border);padding:8px 14px;border-radius:9px;color:var(--muted);font-size:12px;}
+/* KPI */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px;}
+.stat-card{background:linear-gradient(180deg,var(--surface) 0%,rgba(20,26,46,.6) 100%);border:1px solid var(--border);padding:20px;border-radius:14px;position:relative;overflow:hidden;transition:.2s;}
+.stat-card:hover{border-color:var(--border2);transform:translateY(-2px);}
+.stat-card::before{content:"";position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--primary),var(--accent));opacity:.6;}
+.stat-top{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:12px;font-weight:500;}
+.stat-icon{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;}
+.stat-icon svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+.si-purple{background:rgba(124,108,240,.15);color:var(--primary);}
+.si-red{background:rgba(239,68,68,.15);color:var(--red);}
+.si-orange{background:rgba(245,158,11,.15);color:var(--orange);}
+.si-green{background:rgba(34,197,94,.15);color:var(--green);}
+.si-cyan{background:rgba(34,211,238,.15);color:var(--accent);}
+.stat-card h2{font-family:'Inter',sans-serif;font-size:30px;font-weight:700;margin-top:14px;letter-spacing:-.5px;}
+.stat-card small{color:var(--muted2);font-size:11px;}
+/* Panels */
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:22px;margin-bottom:20px;}
+.panel-heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;gap:10px;flex-wrap:wrap;}
+.panel-heading h3{font-family:'Inter',sans-serif;font-size:15px;font-weight:600;}
+.panel-heading p{color:var(--muted);font-size:11px;margin-top:3px;}
+/* Form */
+.form-group{margin-bottom:15px;}
+.form-group label{display:block;font-size:12px;font-weight:600;margin-bottom:7px;color:var(--text);}
+.required{color:var(--red);}
+input,textarea,select{width:100%;padding:11px 13px;border:1px solid var(--border);border-radius:9px;background:var(--bg2);color:var(--text);font-family:inherit;font-size:13px;outline:none;transition:.18s;}
+input:focus,textarea:focus,select:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(124,108,240,.15);}
+textarea{resize:vertical;min-height:88px;line-height:1.6;font-family:'JetBrains Mono',monospace;font-size:12px;}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.upload-area{border:1.5px dashed var(--border2);border-radius:10px;padding:18px;text-align:center;background:var(--bg2);}
+.upload-area p{font-size:12px;font-weight:600;margin-bottom:4px;}
+.upload-area small{color:var(--muted);font-size:10px;}
+#message{display:none;margin-top:12px;padding:11px;border-radius:8px;font-size:12px;}
+/* Results */
+.result-card{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:18px;margin-bottom:14px;}
+.result-card h4{font-size:14px;font-weight:600;margin-bottom:12px;color:var(--primary);display:flex;align-items:center;gap:8px;}
+.result-card h4 svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;}
+.kv{display:grid;grid-template-columns:170px 1fr;gap:8px 14px;font-size:12.5px;}
+.kv .k{color:var(--muted);font-weight:500;}
+.kv .v{color:var(--text);overflow-wrap:anywhere;font-weight:500;}
+.badge{display:inline-block;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:700;letter-spacing:.3px;}
+.badge-completed{background:rgba(34,197,94,.15);color:var(--green);border:1px solid rgba(34,197,94,.25);}
+.badge-partial{background:rgba(245,158,11,.15);color:var(--orange);border:1px solid rgba(245,158,11,.25);}
+.badge-insufficient{background:rgba(239,68,68,.15);color:var(--red);border:1px solid rgba(239,68,68,.25);}
+.badge-failed{background:rgba(239,68,68,.15);color:var(--red);border:1px solid rgba(239,68,68,.25);}
+.badge-skipped{background:rgba(139,147,167,.15);color:var(--muted);border:1px solid var(--border);}
+.tag{padding:4px 9px;border-radius:20px;font-size:10px;font-weight:700;}
+.tag-critical{background:rgba(239,68,68,.15);color:var(--red);}
+.tag-high{background:rgba(245,158,11,.15);color:var(--orange);}
+.tag-medium{background:rgba(59,130,246,.15);color:var(--blue);}
+.tag-low{background:rgba(34,197,94,.15);color:var(--green);}
+.conf-bar{height:6px;background:var(--border);border-radius:3px;overflow:hidden;margin-top:4px;}
+.conf-bar>div{height:100%;background:linear-gradient(90deg,var(--primary),var(--accent));border-radius:3px;transition:width .4s;}
+.tab-row{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;}
+.tab-btn{border:1px solid var(--border);background:var(--surface);color:var(--muted);padding:7px 13px;border-radius:8px;font-size:11px;font-weight:600;cursor:pointer;transition:.18s;}
+.tab-btn.active{background:var(--primary);color:#fff;border-color:var(--primary);}
+.tab-content{display:none;}.tab-content.active{display:block;}
+.loading{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:12px;padding:16px;}
+.spinner{width:18px;height:18px;border:2px solid var(--border);border-top-color:var(--primary);border-radius:50%;animation:spin .8s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg)}}
+.json-view{background:#0d1117;color:#c9d1d9;padding:14px;border-radius:10px;font-size:11px;overflow:auto;max-height:420px;white-space:pre;font-family:'JetBrains Mono',monospace;border:1px solid var(--border);}
+.codepath{width:100%;border-collapse:collapse;font-size:11.5px;margin-top:8px;border-radius:8px;overflow:hidden;}
+.codepath th,.codepath td{padding:8px 10px;border-bottom:1px solid var(--border);text-align:left;}
+.codepath th{background:var(--surface2);font-weight:600;color:var(--muted);font-size:10.5px;text-transform:uppercase;letter-spacing:.5px;}
+.codepath tr:hover td{background:rgba(124,108,240,.05);}
+.codepath .app-yes{color:var(--green);font-weight:600;}
+.dup-table{width:100%;border-collapse:collapse;font-size:11.5px;margin-top:8px;border-radius:8px;overflow:hidden;}
+.dup-table th,.dup-table td{padding:8px 10px;border-bottom:1px solid var(--border);text-align:left;vertical-align:top;}
+.dup-table th{background:var(--surface2);font-weight:600;color:var(--muted);font-size:10.5px;text-transform:uppercase;letter-spacing:.5px;}
+.dup-table tr:hover td{background:rgba(124,108,240,.05);}
+.sim-bar{height:6px;background:var(--border);border-radius:3px;overflow:hidden;margin-top:4px;min-width:60px;}
+.sim-bar>div{height:100%;background:linear-gradient(90deg,var(--accent),var(--primary));border-radius:3px;}
+.empty-state{text-align:center;padding:40px 10px;color:var(--muted);font-size:12.5px;}
+.empty-state div{font-size:34px;margin-bottom:10px;opacity:.6;}
+.report-list{display:flex;flex-direction:column;}
+.report{padding:16px 0;border-bottom:1px solid var(--border);}
+.report:last-child{border-bottom:none;}
+.report-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap;}
+.report h4{font-size:13.5px;font-weight:600;margin-bottom:6px;overflow-wrap:anywhere;}
+.report p{font-size:11.5px;color:var(--muted);line-height:1.6;overflow-wrap:anywhere;}
+.report-meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:11px;align-items:center;}
+.report-id{color:var(--muted2);font-size:10px;font-family:'JetBrains Mono',monospace;}
+.view-all{border:1px solid var(--border);background:var(--surface);color:var(--text);padding:8px 12px;border-radius:8px;font-size:11.5px;font-weight:600;cursor:pointer;transition:.18s;}
+.view-all:hover{background:var(--surface2);border-color:var(--border2);}
+.report-filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;}
+.report-filters input,.report-filters select{max-width:220px;padding:9px 12px;font-size:12px;}
+canvas{max-width:100%;}
+.chart-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-bottom:20px;}
+.chart-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:18px;}
+.chart-card h4{font-size:13px;font-weight:600;margin-bottom:12px;color:var(--muted);}
+.chart-wrap{position:relative;height:200px;}
+.workflow{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:20px 0;}
+.wf-card{background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:14px 16px;min-width:150px;flex:1;text-align:center;}
+.wf-card .wf-icon{width:36px;height:36px;border-radius:10px;margin:0 auto 8px;display:grid;place-items:center;background:rgba(124,108,240,.15);color:var(--primary);}
+.wf-card .wf-icon svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;}
+.wf-card h5{font-size:12px;font-weight:600;margin-bottom:4px;}
+.wf-card p{font-size:10.5px;color:var(--muted);}
+.wf-arrow{color:var(--muted2);font-size:20px;}
+.footer{text-align:center;color:var(--muted2);font-size:10.5px;padding:18px;}
+@media(max-width:1050px){.stats{grid-template-columns:repeat(2,1fr);}.dashboard-grid{grid-template-columns:1fr;}.chart-grid{grid-template-columns:1fr;}}
+@media(max-width:720px){.sidebar{position:fixed;left:0;top:0;bottom:0;z-index:20;transform:translateX(-100%);}.sidebar.open{transform:translateX(0);}.main{margin-left:0;}.menu-toggle{display:grid !important;}.stats{grid-template-columns:1fr 1fr;gap:10px;}.content{padding:18px 14px;}.field-row{grid-template-columns:1fr;}.kv{grid-template-columns:1fr;}.topbar{padding:0 16px;}}
+.menu-toggle{display:none;width:36px;height:36px;border-radius:9px;background:var(--surface);border:1px solid var(--border);color:var(--text);place-items:center;cursor:pointer;}
 </style>
 </head>
-
 <body>
-
 <div class="app">
+<aside class="sidebar" id="sidebar">
+  <div class="logo">
+    <div class="logo-mark"><svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg></div>
+    <div class="logo-text"><h2>Bug<span>Sense</span></h2></div>
+  </div>
+  <button class="collapse-btn" id="collapseBtn" title="Collapse">‹</button>
+  <div class="menu-label">WORKSPACE</div>
+  <a class="nav-item active" data-section="overview"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span class="nav-text">Overview</span></a>
+  <a class="nav-item" data-section="submit"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span class="nav-text">Submit Bug</span></a>
+  <a class="nav-item" data-section="reports"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span class="nav-text">Bug Reports</span></a>
+  <div class="menu-label">AI INTELLIGENCE</div>
+  <a class="nav-item" data-section="triage"><svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg><span class="nav-text">Triage Agent</span></a>
+  <a class="nav-item" data-section="loganalysis"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/></svg><span class="nav-text">Log Analysis</span></a>
+  <a class="nav-item" data-section="duplicates"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg><span class="nav-text">Duplicate Detection</span></a>
+  <a class="nav-item" data-section="rootcause"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm0 5v5l3 3"/></svg><span class="nav-text">Root Cause Analysis</span></a>
+  <a class="nav-item" data-section="remediation"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94l-3.76 3.76z"/></svg><span class="nav-text">Remediation Agent</span></a>
+  <a class="nav-item" data-section="status"><svg viewBox="0 0 24 24"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg><span class="nav-text">Multi-Agent Status</span></a>
+  <div class="menu-label">ANALYTICS</div>
+  <a class="nav-item" data-section="analytics"><svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M18 17V9M13 17V5M8 17v-3"/></svg><span class="nav-text">Performance Overview</span></a>
+  <a class="nav-item" data-section="diagnosis"><svg viewBox="0 0 24 24"><path d="M9 17H5a2 2 0 01-2-2V5a2 2 0 012-2h14a2 2 0 012 2v10a2 2 0 01-2 2h-4l-4 4z"/></svg><span class="nav-text">Diagnosis Report</span></a>
+  <div class="menu-label">SYSTEM</div>
+  <a href="/docs" target="_blank" class="nav-item"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/></svg><span class="nav-text">API Documentation</span></a>
+  <div class="sidebar-bottom"><strong>BugSense Platform</strong><p>Intelligent Bug Diagnosis &amp; Resolution.</p></div>
+</aside>
+<main class="main">
+  <header class="topbar">
+    <div style="display:flex;align-items:center;gap:12px;">
+      <button class="menu-toggle" id="menuToggle" onclick="document.getElementById('sidebar').classList.toggle('open')">☰</button>
+      <div class="breadcrumb">Workspace / <strong id="crumb">Overview</strong></div>
+    </div>
+    <div class="top-right">
+      <div class="status-pill">System Online</div>
+      <div class="avatar">BS</div>
+    </div>
+  </header>
+  <div class="content">
 
-    <!-- SIDEBAR -->
-    <aside class="sidebar">
+    <!-- OVERVIEW -->
+    <section id="section-overview" class="section active">
+      <div class="heading"><div><h1>Overview Dashboard</h1><p>Real-time visibility into bug submissions and AI agent activity.</p></div><div class="date-label" id="todayDate"></div></div>
+      <div class="stats">
+        <div class="stat-card"><div class="stat-top">Total Bug Reports<div class="stat-icon si-purple"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg></div></div><h2 id="totalBugs">0</h2><small>All submitted reports</small></div>
+        <div class="stat-card"><div class="stat-top">Critical Issues<div class="stat-icon si-red"><svg viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg></div></div><h2 id="criticalBugs">0</h2><small>Predicted critical</small></div>
+        <div class="stat-card"><div class="stat-top">High Priority<div class="stat-icon si-orange"><svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg></div></div><h2 id="highBugs">0</h2><small>Predicted high</small></div>
+        <div class="stat-card"><div class="stat-top">Completed Orchestrations<div class="stat-icon si-green"><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg></div></div><h2 id="orchDone">0</h2><small>Contexts available</small></div>
+      </div>
+      <div class="chart-grid">
+        <div class="chart-card"><h4>Severity Distribution</h4><div class="chart-wrap"><canvas id="sevChart"></canvas></div></div>
+        <div class="chart-card"><h4>Priority Distribution</h4><div class="chart-wrap"><canvas id="priChart"></canvas></div></div>
+      </div>
+      <div class="panel">
+        <div class="panel-heading"><div><h3>Recent Activity</h3><p>Latest submitted bugs with agent predictions.</p></div><button class="view-all" onclick="loadBugs()">↻ Refresh</button></div>
+        <div class="report-list" id="recentList"><div class="loading"><div class="spinner"></div>Loading...</div></div>
+      </div>
+    </section>
 
-        <div class="logo">
-            <div class="logo-icon">⌘</div>
-            <h2>Bug<span>Sense</span></h2>
+    <!-- SUBMIT -->
+    <section id="section-submit" class="section">
+      <div class="heading"><div><h1>Submit a Bug</h1><p>Provide details to register and diagnose a software defect.</p></div></div>
+      <div class="dashboard-grid">
+        <section class="panel">
+          <div class="panel-heading"><div><h3>Submit New Bug</h3><p>Fields marked * are required.</p></div><div class="stat-icon si-purple" style="width:32px;height:32px;"><svg viewBox="0 0 24 24" style="width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;"><path d="M12 5v14M5 12h14"/></svg></div></div>
+          <form id="bugForm">
+            <div class="form-group"><label>Bug Title <span class="required">*</span></label><input type="text" name="title" placeholder="e.g. Payment gateway transaction failure" required></div>
+            <div class="form-group"><label>Bug Description <span class="required">*</span></label><textarea name="description" placeholder="Describe the issue, expected behaviour and actual behaviour..." required></textarea></div>
+            <div class="field-row">
+              <div class="form-group"><label>Severity Level</label><select name="severity"><option value="Low">Low</option><option value="Medium" selected>Medium</option><option value="High">High</option><option value="Critical">Critical</option></select></div>
+              <div class="form-group"><label>Report Type</label><input type="text" value="Software Defect" disabled></div>
+            </div>
+            <div class="form-group"><label>Error Log</label><textarea name="error_log" placeholder="Paste error messages or application logs..." style="min-height:80px;"></textarea></div>
+            <div class="form-group"><label>Stack Trace</label><textarea name="stack_trace" placeholder="Paste the stack trace here..." style="min-height:80px;"></textarea></div>
+            <div class="form-group"><label>Upload Attachment</label><div class="upload-area"><div style="font-size:24px;opacity:.7;">📁</div><p>Choose a bug-related file</p><small>TXT, LOG, PY, JSON or PDF · Maximum 5 MB</small><input type="file" name="file" accept=".txt,.log,.py,.json,.pdf"></div></div>
+            <button type="submit" class="submit-btn" id="submitBtn">+ Submit Bug Report</button>
+            <div id="message"></div>
+          </form>
+        </section>
+        <section class="panel">
+          <div class="panel-heading"><div><h3>Diagnosis Result</h3><p>Agent outputs appear here after submission.</p></div></div>
+          <div id="submitResult"><div class="empty-state"><div>📋</div>Submit a bug to see results.</div></div>
+        </section>
+      </div>
+    </section>
+
+    <!-- TRIAGE -->
+    <section id="section-triage" class="section">
+      <div class="heading"><div><h1>Triage Agent</h1><p>Predicted severity, priority, component, confidence and reasoning.</p></div></div>
+      <div class="panel"><div class="panel-heading"><div><h3>Select Bug</h3><p>Choose a bug ID to view triage output.</p></div></div>
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+          <select id="triageSelect" style="max-width:420px;"></select>
+          <button class="view-all" onclick="loadTriage()">Load</button>
         </div>
+        <div id="triageResult" style="margin-top:16px;"></div>
+      </div>
+    </section>
 
-        <div class="menu-label">WORKSPACE</div>
-
-        <a href="#dashboard" class="nav-item active">
-            <span class="nav-icon">▦</span>
-            <span class="nav-text">Dashboard</span>
-        </a>
-
-        <a href="#submit" class="nav-item">
-            <span class="nav-icon">＋</span>
-            <span class="nav-text">Submit a Bug</span>
-        </a>
-
-        <a href="#reports" class="nav-item">
-            <span class="nav-icon">☷</span>
-            <span class="nav-text">Bug Reports</span>
-        </a>
-
-        <div class="menu-label" style="margin-top:35px;">SYSTEM</div>
-
-        <a href="/docs" target="_blank" class="nav-item">
-            <span class="nav-icon">⌘</span>
-            <span class="nav-text">API Documentation</span>
-        </a>
-
-        <div class="sidebar-bottom">
-            <strong>BugSense Platform</strong>
-            <p>Intelligent Bug Diagnosis and Fix Recommendation Assistance.</p>
+    <!-- LOG ANALYSIS -->
+    <section id="section-loganalysis" class="section">
+      <div class="heading"><div><h1>Log Analysis Agent</h1><p>Exception, failure point and code path extraction.</p></div></div>
+      <div class="panel"><div class="panel-heading"><div><h3>Select Bug</h3><p>Choose a bug ID to view log analysis.</p></div></div>
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+          <select id="logSelect" style="max-width:420px;"></select>
+          <button class="view-all" onclick="loadLogAnalysis()">Load</button>
         </div>
+        <div id="logResult" style="margin-top:16px;"></div>
+      </div>
+    </section>
 
-    </aside>
-
-    <!-- MAIN CONTENT -->
-    <main class="main">
-
-        <header class="topbar">
-            <div class="breadcrumb">Workspace / <strong>Dashboard</strong></div>
-
-            <div class="top-right">
-                <div class="status">System Online</div>
-                <div class="avatar">B</div>
-            </div>
-        </header>
-
-        <div class="content" id="dashboard">
-
-            <!-- PAGE HEADING -->
-            <div class="heading">
-                <div>
-                    <h1>Welcome to BugSense 👋</h1>
-                    <p>Monitor, submit and manage your software bug reports.</p>
-                </div>
-            </div>
-
-            <!-- STATISTICS -->
-            <div class="stats">
-
-                <div class="stat-card">
-                    <div class="stat-top">
-                        Total Bug Reports
-                        <div class="stat-icon purple">▤</div>
-                    </div>
-                    <h2 id="totalBugs">0</h2>
-                    <small>All submitted reports</small>
-                </div>
-
-                <div class="stat-card">
-                    <div class="stat-top">
-                        Critical Issues
-                        <div class="stat-icon red">⚠</div>
-                    </div>
-                    <h2 id="criticalBugs">0</h2>
-                    <small>Reports marked critical</small>
-                </div>
-
-                <div class="stat-card">
-                    <div class="stat-top">
-                        High Priority
-                        <div class="stat-icon orange">↑</div>
-                    </div>
-                    <h2 id="highBugs">0</h2>
-                    <small>High severity reports</small>
-                </div>
-
-                <div class="stat-card">
-                    <div class="stat-top">
-                        Submitted
-                        <div class="stat-icon green">✓</div>
-                    </div>
-                    <h2 id="submittedBugs">0</h2>
-                    <small>Reports received</small>
-                </div>
-
-            </div>
-
-            <!-- MAIN GRID -->
-            <div class="dashboard-grid">
-
-                <!-- BUG SUBMISSION FORM -->
-                <section class="panel" id="submit">
-
-                    <div class="panel-heading">
-                        <div>
-                            <h3>Submit New Bug</h3>
-                            <p>Provide details to register a software defect.</p>
-                        </div>
-                        <div class="stat-icon purple">＋</div>
-                    </div>
-
-                    <form id="bugForm">
-
-                        <div class="form-group">
-                            <label>Bug Title <span class="required">*</span></label>
-                            <input type="text" name="title"
-                                placeholder="e.g. Payment gateway transaction failure"
-                                required>
-                        </div>
-
-                        <div class="form-group">
-                            <label>Bug Description <span class="required">*</span></label>
-                            <textarea name="description"
-                                placeholder="Describe the issue, expected behaviour and actual behaviour..."
-                                required></textarea>
-                        </div>
-
-                        <div class="field-row">
-
-                            <div class="form-group">
-                                <label>Severity Level</label>
-                                <select name="severity">
-                                    <option value="Low">Low</option>
-                                    <option value="Medium" selected>Medium</option>
-                                    <option value="High">High</option>
-                                    <option value="Critical">Critical</option>
-                                </select>
-                            </div>
-
-                            <div class="form-group">
-                                <label>Report Type</label>
-                                <input type="text" value="Software Defect" disabled>
-                            </div>
-
-                        </div>
-
-                        <div class="form-group">
-                            <label>Error Log</label>
-                            <textarea name="error_log"
-                                placeholder="Paste error messages or application logs..."
-                                style="min-height:85px;"></textarea>
-                        </div>
-
-                        <div class="form-group">
-                            <label>Stack Trace</label>
-                            <textarea name="stack_trace"
-                                placeholder="Paste the stack trace here..."
-                                style="min-height:85px;"></textarea>
-                        </div>
-
-                        <div class="form-group">
-                            <label>Upload Attachment</label>
-
-                            <div class="upload-area">
-                                <div style="font-size:25px;">📁</div>
-                                <p>Choose a bug-related file</p>
-                                <small>TXT, LOG, PY, JSON or PDF · Maximum 5 MB</small>
-                                <input type="file" name="file"
-                                    accept=".txt,.log,.py,.json,.pdf">
-                            </div>
-                        </div>
-
-                        <button type="submit" class="submit-btn" id="submitBtn">
-                            + Submit Bug Report
-                        </button>
-
-                        <div id="message"></div>
-
-                    </form>
-                </section>
-
-                <!-- RECENT REPORTS -->
-                <section class="panel" id="reports">
-
-                    <div class="panel-heading">
-                        <div>
-                            <h3>Recent Bug Reports</h3>
-                            <p>Latest issues submitted to the platform.</p>
-                        </div>
-
-                        <button class="view-all" onclick="loadBugs()">
-                            ↻ Refresh
-                        </button>
-                    </div>
-
-                    <div class="report-list" id="reportList">
-                        <div class="empty-state">
-                            <div>⌛</div>
-                            Loading bug reports...
-                        </div>
-                    </div>
-
-                </section>
-
-            </div>
-
-            <div class="footer">
-                BugSense © 2026 | Intelligent Bug Diagnosis Platform
-            </div>
-
+    <!-- DUPLICATE DETECTION -->
+    <section id="section-duplicates" class="section">
+      <div class="heading"><div><h1>Duplicate Detection</h1><p>Similar historical bugs and duplicate status.</p></div></div>
+      <div class="panel"><div class="panel-heading"><div><h3>Select Bug</h3><p>Choose a bug ID to run duplicate detection.</p></div></div>
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+          <select id="dupSelect" style="max-width:420px;"></select>
+          <button class="view-all" onclick="runDuplicate()">Run Detection</button>
         </div>
-    </main>
+        <div id="dupResult" style="margin-top:16px;"></div>
+      </div>
+    </section>
+
+    <!-- MULTI-AGENT STATUS -->
+    <section id="section-status" class="section">
+      <div class="heading"><div><h1>Multi-Agent Status</h1><p>Execution status of Triage, Log Analysis and Duplicate Detection.</p></div></div>
+      <div class="panel"><div class="panel-heading"><div><h3>Select Bug</h3><p>Choose a bug ID to view orchestration status.</p></div></div>
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+          <select id="statusSelect" style="max-width:420px;"></select>
+          <button class="view-all" onclick="loadStatus()">Load</button>
+        </div>
+        <div id="statusResult" style="margin-top:16px;"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-heading"><div><h3>Agent Workflow</h3><p>Orchestration pipeline.</p></div></div>
+        <div class="workflow">
+          <div class="wf-card"><div class="wf-icon"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></div><h5>Bug Submission</h5><p>Input received</p></div>
+          <div class="wf-arrow">→</div>
+          <div class="wf-card"><div class="wf-icon"><svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg></div><h5>Triage Agent</h5><p>Severity / Priority / Component</p></div>
+          <div class="wf-arrow">→</div>
+          <div class="wf-card"><div class="wf-icon"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/></svg></div><h5>Log Analysis</h5><p>Exception / Code Path</p></div>
+          <div class="wf-arrow">→</div>
+          <div class="wf-card"><div class="wf-icon"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg></div><h5>Duplicate Detection</h5><p>Similarity Search</p></div>
+          <div class="wf-arrow">→</div>
+          <div class="wf-card"><div class="wf-icon"><svg viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 00-2 2v3m18 0V5a2 2 0 00-2-2h-3m0 18h3a2 2 0 002-2v-3M3 16v3a2 2 0 002 2h3"/></svg></div><h5>Bug Context</h5><p>Combined Output</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- HISTORICAL REPORTS -->
+    <section id="section-reports" class="section">
+      <div class="heading"><div><h1>Historical Bug Reports</h1><p>Latest submitted reports with agent predictions.</p></div><button class="view-all" onclick="loadBugs()">↻ Refresh</button></div>
+      <div class="report-filters">
+        <input type="text" id="searchInput" placeholder="Search by title..." oninput="renderReports()">
+        <select id="sevFilter" onchange="renderReports()"><option value="">All Severities</option><option>Critical</option><option>High</option><option>Medium</option><option>Low</option></select>
+        <select id="priFilter" onchange="renderReports()"><option value="">All Priorities</option><option>P1</option><option>P2</option><option>P3</option><option>P4</option><option>P5</option></select>
+      </div>
+      <div class="report-list" id="reportList"><div class="loading"><div class="spinner"></div>Loading...</div></div>
+    </section>
+
+    <!-- ANALYTICS -->
+    <section id="section-analytics" class="section">
+      <div class="heading"><div><h1>Performance Overview</h1><p>Distributions derived from submitted bug data.</p></div></div>
+      <div class="chart-grid">
+        <div class="chart-card"><h4>Severity Distribution</h4><div class="chart-wrap"><canvas id="sevChart"></canvas></div></div>
+        <div class="chart-card"><h4>Priority Distribution</h4><div class="chart-wrap"><canvas id="priChart"></canvas></div></div>
+        <div class="chart-card"><h4>Component Distribution (Top 8)</h4><div class="chart-wrap"><canvas id="compChart"></canvas></div></div>
+        <div class="chart-card"><h4>Orchestration Status</h4><div class="chart-wrap"><canvas id="orchChart"></canvas></div></div>
+      </div>
+    </section>
+
+    <!-- BUG CONTEXT -->
+    <section id="section-context" class="section">
+      <div class="heading"><div><h1>Bug Context</h1><p>Combined agent output (raw JSON).</p></div></div>
+      <div class="panel"><div class="panel-heading"><div><h3>Select Bug</h3><p>Choose a bug ID to view its combined context.</p></div></div>
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+          <select id="ctxSelect" style="max-width:420px;"></select>
+          <button class="view-all" onclick="loadContext()">Load</button>
+        </div>
+        <div id="ctxResult" style="margin-top:16px;"></div>
+      </div>
+    </section>
+
+     <section id="section-diagnosis" class="section">
+       <div class="heading"><div><h1>Diagnosis Report</h1><p>Complete structured diagnosis for a submitted bug.</p></div></div>
+       <div class="panel"><div class="panel-heading"><div><h3>Select Bug</h3><p>Choose a bug ID to view its full diagnosis.</p></div></div>
+         <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+           <select id="diagSelect" style="max-width:420px;"></select>
+           <button class="view-all" onclick="loadDiagnosis()">Load</button>
+           <button class="view-all" onclick="refreshDiagnosis()">Refresh</button>
+         </div>
+         <div id="diagResult" style="margin-top:16px;"></div>
+       </div>
+     </section>
+
+     <section id="section-rootcause" class="section">
+       <div class="heading"><div><h1>Root Cause Analysis</h1><p>Probable root causes and supporting evidence.</p></div></div>
+       <div class="panel"><div class="panel-heading"><div><h3>Select Bug</h3></div></div>
+         <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+           <select id="rootSelect" style="max-width:420px;"></select>
+           <button class="view-all" onclick="loadRootCause()">Load</button>
+         </div>
+         <div id="rootResult" style="margin-top:16px;"></div>
+       </div>
+     </section>
+     <section id="section-remediation" class="section">
+       <div class="heading"><div><h1>Remediation Agent</h1><p>Actionable recommendations.</p></div></div>
+       <div class="panel"><div class="panel-heading"><div><h3>Select Bug</h3></div></div>
+         <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+           <select id="remSelect" style="max-width:420px;"></select>
+           <button class="view-all" onclick="loadRemediation()">Load</button>
+         </div>
+         <div id="remResult" style="margin-top:16px;"></div>
+       </div>
+     </section>
+     <section id="section-knowledge" class="section">
+       <div class="heading"><div><h1>Knowledge Base</h1><p>Submit an approved resolved bug for indexing.</p></div></div>
+       <div class="panel"><div id="knowledgeResult"><div class="empty-state">No validation submitted.</div></div><button class="view-all" onclick="loadKnowledgeRecords()">Refresh Records</button></div>
+     </section>
+     <section id="section-analyticsDefect" class="section">
+       <div class="heading"><div><h1>Defect Analytics</h1><p>Historical and submitted bug patterns.</p></div></div>
+       <div class="panel"><div class="panel-heading"><div><h3>Overview</h3></div><button class="view-all" onclick="loadAnalytics()">Refresh</button></div>
+         <div id="analyticsResult"></div>
+       </div>
+     </section>
+     <div class="footer">BugSense © 2026 | Intelligent Bug Diagnosis Platform — AI-Powered Bug Triage &amp; Resolution</div>
+  </div>
+</main>
 </div>
 
 <script>
+const crumb=document.getElementById('crumb');
+function showSection(s){
+  console.log('showSection', s);
+  const n=document.querySelector('.nav-item[data-section="'+s+'"]');
+  console.log('clicked nav text:', n?n.textContent.trim():'NA');
+  console.log('target id:', 'section-'+s);
+  const target=document.getElementById('section-'+s);
+  console.log('target exists:', !!target);
+  if(!target){ console.error('target missing'); return; }
+  console.log('before classList:', target.classList.toString());
+  console.log('before display:', getComputedStyle(target).display);
+  console.log('before visibility:', getComputedStyle(target).visibility);
+  console.log('hidden attr before:', target.hasAttribute('hidden'));
+  let parent=target.parentElement;
+  while(parent){ console.log('parent', parent.tagName, parent.id||'(no-id)', getComputedStyle(parent).display, getComputedStyle(parent).visibility); parent=parent.parentElement; }
+  document.querySelectorAll('.nav-item').forEach(x=>x.classList.remove('active'));
+  if(n) n.classList.add('active');
+  document.querySelectorAll('.section').forEach(sec=>sec.classList.remove('active'));
+  target.classList.add('active');
+  console.log('after classList:', target.classList.toString());
+  console.log('after display:', getComputedStyle(target).display);
+  console.log('after visibility:', getComputedStyle(target).visibility);
+  const names={'overview':'Overview','submit':'Submit a Bug','triage':'Triage Agent','loganalysis':'Log Analysis','duplicates':'Duplicate Detection','status':'Multi-Agent Status','reports':'Historical Bug Reports','analytics':'Performance Overview','context':'Bug Context','diagnosis':'Diagnosis Report','rootcause':'Root Cause Analysis','remediation':'Remediation Agent'};
+  if(crumb) crumb.textContent=names[s]||s;
+  const sb=document.getElementById('sidebar'); if(sb && window.innerWidth<=720) sb.classList.remove('open');
+}
+function initNav(){
+  const nav=document.querySelector('.sidebar')||document;
+  nav.addEventListener('click',function(e){
+    const item=e.target.closest('.nav-item[data-section]');
+    if(!item) return;
+    e.preventDefault();
+    console.log('nav click', item.dataset.section);
+    showSection(item.dataset.section);
+  });
+}
+if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',initNav);}else{initNav();}
+document.getElementById('collapseBtn').addEventListener('click',()=>document.getElementById('sidebar').classList.toggle('collapsed'));
+const todayDateElem=document.getElementById('todayDate');
+if(todayDateElem) todayDateElem.textContent=new Date().toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'});
 
-// Display current date
-document.getElementById("todayDate").textContent =
-    new Date().toLocaleDateString("en-IN", {
-        day: "numeric",
-        month: "long",
-        year: "numeric"
-    });
+let allBugs=[];
+function showMessage(msg,success){const box=document.getElementById('message');box.style.display='block';box.textContent=msg;box.style.background=success?'rgba(34,197,94,.12)':'rgba(239,68,68,.12)';box.style.color=success?'var(--green)':'var(--red)';box.style.border='1px solid '+(success?'rgba(34,197,94,.25)':'rgba(239,68,68,.25)');}
+function showLoading(el){el.innerHTML='<div class="loading"><div class="spinner"></div>Loading...</div>';}
+function esc(s){return (s==null?'':String(s)).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function badgeStatus(s){const m={'completed':'completed','partial':'partial','insufficient_data':'insufficient','failed':'failed','skipped':'skipped'};const c=m[s]||'skipped';return `<span class="badge badge-${c}">${esc(s)}</span>`;}
+async function api(path,opts){const r=await fetch(path,opts);const d=await r.json().catch(()=>({}));if(!r.ok) throw new Error(d.detail||r.statusText);return d;}
+function confBar(v){const pct=Math.round((v||0)*100);return `<div class="conf-bar"><div style="width:${pct}%"></div></div><small style="color:var(--muted);font-size:10px;">${pct}%</small>`;}
+function tagSev(s){const c={'Critical':'critical','High':'high','Medium':'medium','Low':'low'}[s]||'medium';return `<span class="tag tag-${c}">${esc(s)}</span>`;}
 
-// Show message
-function showMessage(message, success) {
-    const box = document.getElementById("message");
-
-    box.style.display = "block";
-    box.textContent = message;
-    box.style.background = success ? "#e9f8f1" : "#ffeded";
-    box.style.color = success ? "#16875f" : "#d74d4d";
+function renderTriage(t){
+  if(!t) return '<div class="empty-state"><div>—</div>No triage result available.</div>';
+  const c=t.confidence_scores||{};const r=t.reasoning||{};
+  return `<div class="result-card"><h4><svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/></svg>Triage Agent</h4>
+    <div class="kv"><div class="k">Predicted Severity</div><div class="v">${tagSev(t.predicted_severity)}</div>
+    <div class="k">Predicted Priority</div><div class="v">${esc(t.predicted_priority)}</div>
+    <div class="k">Affected Component</div><div class="v">${esc(t.affected_component)}</div>
+    <div class="k">Analysis Status</div><div class="v">${esc(t.analysis_status)}</div>
+    <div class="k">Severity Confidence</div><div class="v">${confBar(c.severity)}</div>
+    <div class="k">Priority Confidence</div><div class="v">${confBar(c.priority)}</div>
+    <div class="k">Component Confidence</div><div class="v">${confBar(c.component)}</div></div>
+    <details style="margin-top:12px;"><summary style="cursor:pointer;color:var(--muted);font-size:12px;font-weight:600;">Reasoning</summary>
+    <div style="margin-top:8px;font-size:12px;color:var(--muted);line-height:1.7;">Severity: ${esc(r.severity)}<br>Priority: ${esc(r.priority)}<br>Component: ${esc(r.component)}</div></details>
+  </div>`;
 }
 
-// Submit bug report
-document.getElementById("bugForm").addEventListener("submit",
-async function(event) {
+function renderLog(l){
+  if(!l) return '<div class="empty-state"><div>—</div>No log analysis result available.</div>';
+  const cp=l.probable_code_path||[];
+  let table='<table class="codepath"><thead><tr><th>#</th><th>File</th><th>Class</th><th>Method</th><th>Line</th><th>App</th></tr></thead><tbody>';
+  cp.forEach((f,i)=>{table+=`<tr><td>${i+1}</td><td>${esc(f.file)}</td><td>${esc(f.class_name)}</td><td>${esc(f.method)}</td><td>${esc(f.line)}</td><td class="${f.is_application_frame?'app-yes':''}">${f.is_application_frame?'Yes':'No'}</td></tr>`;});
+  table+='</tbody></table>';
+  const c=l.confidence||{};
+  return `<div class="result-card"><h4><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/></svg>Log Analysis Agent</h4>
+    <div class="kv"><div class="k">Exception Type</div><div class="v">${esc(l.exception_type)}</div>
+    <div class="k">Error Message</div><div class="v">${esc(l.error_message)}</div>
+    <div class="k">Failure File</div><div class="v">${esc(l.failure_file)}</div>
+    <div class="k">Failure Class</div><div class="v">${esc(l.failure_class)}</div>
+    <div class="k">Failure Method</div><div class="v">${esc(l.failure_method)}</div>
+    <div class="k">Failure Line</div><div class="v">${esc(l.failure_line)}</div>
+    <div class="k">Log Format</div><div class="v">${esc(l.log_format_detected)}</div>
+    <div class="k">Analysis Status</div><div class="v">${esc(l.analysis_status)}</div>
+    <div class="k">Confidence (Overall)</div><div class="v">${confBar(c.overall)}</div></div>
+    <details style="margin-top:12px;"><summary style="cursor:pointer;color:var(--muted);font-size:12px;font-weight:600;">Reasoning</summary><div style="margin-top:8px;font-size:12px;color:var(--muted);line-height:1.7;">${esc(l.analysis_reasoning)}</div></details>
+    <div style="margin-top:12px;"><strong style="font-size:12px;">Code Path</strong>${cp.length?table:'<div class="empty-state" style="padding:12px;">No frames extracted.</div>'}</div>
+    ${l.supporting_messages&&l.supporting_messages.length?`<details style="margin-top:10px;"><summary style="cursor:pointer;color:var(--muted);font-size:12px;font-weight:600;">Supporting Messages</summary><pre class="json-view" style="margin-top:8px;max-height:180px;">${esc(l.supporting_messages.join('\n'))}</pre></details>`:''}
+  </div>`;
+}
 
-    event.preventDefault();
+function renderDup(d){
+  if(!d) return '<div class="empty-state"><div>—</div>No duplicate detection result.</div>';
+  const cands=d.candidates||[];
+  let table='<table class="dup-table"><thead><tr><th>Bug ID</th><th>Similarity</th><th>Severity</th><th>Priority</th><th>Component</th><th>Description</th></tr></thead><tbody>';
+  cands.forEach(c=>{table+=`<tr><td style="font-family:'JetBrains Mono',monospace;font-size:10px;">${esc((c.bug_id||'').slice(0,14))}</td><td><div style="display:flex;align-items:center;gap:6px;"><span>${Math.round((c.similarity_score||0)*100)}%</span><div class="sim-bar"><div style="width:${Math.round((c.similarity_score||0)*100)}%"></div></div></div></td><td>${esc(c.severity)}</td><td>${esc(c.priority)}</td><td>${esc(c.component)}</td><td>${esc((c.description||'').slice(0,110))}</td></tr>`;});
+  table+='</tbody></table>';
+  return `<div class="result-card"><h4><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>Duplicate Detection</h4>
+    <div class="kv"><div class="k">Duplicate Detected</div><div class="v">${d.is_duplicate?'<span style="color:var(--red);font-weight:700;">Yes</span>':'No'}</div>
+    <div class="k">Candidate Count</div><div class="v">${d.duplicate_count}</div>
+    <div class="k">Threshold</div><div class="v">${d.similarity_threshold}</div>
+    <div class="k">Status</div><div class="v">${esc(d.analysis_status)}</div></div>
+    ${cands.length?table:'<div class="empty-state" style="padding:12px;">No similar bugs found.</div>'}
+  </div>`;
+}
 
-    const form = event.target;
-    const button = document.getElementById("submitBtn");
+function renderStatus(ctx){
+  if(!ctx) return '<div class="empty-state"><div>—</div>No context available.</div>';
+  return `<div class="result-card"><h4><svg viewBox="0 0 24 24"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4"/></svg>Multi-Agent Status</h4>
+    <div class="kv"><div class="k">Overall Status</div><div class="v">${badgeStatus(ctx.overall_status)}</div>
+    <div class="k">Triage</div><div class="v">${badgeStatus(ctx.triage_status&&ctx.triage_status.status)} ${ctx.triage_status&&ctx.triage_status.error?`<small style="color:var(--red)">${esc(ctx.triage_status.error)}</small>`:''}</div>
+    <div class="k">Log Analysis</div><div class="v">${badgeStatus(ctx.log_analysis_status&&ctx.log_analysis_status.status)} ${ctx.log_analysis_status&&ctx.log_analysis_status.error?`<small style="color:var(--red)">${esc(ctx.log_analysis_status.error)}</small>`:''}</div>
+    <div class="k">Duplicate Detection</div><div class="v">${badgeStatus(ctx.duplicate_detection_status&&ctx.duplicate_detection_status.status)}</div>
+    <div class="k">Root Cause Analysis</div><div class="v">${badgeStatus(ctx.root_cause_status&&ctx.root_cause_status.status)}</div>
+    <div class="k">Remediation</div><div class="v">${badgeStatus(ctx.remediation_status&&ctx.remediation_status.status)}</div></div>
+  </div>`;
+}
 
-    button.disabled = true;
-    button.textContent = "Submitting...";
-
-    try {
-
-        const response = await fetch("/bugs", {
-            method: "POST",
-            body: new FormData(form)
-        });
-
-        const result = await response.json();
-
-        if (!response.ok) {
-            throw new Error(result.detail || "Submission failed.");
-        }
-
-        showMessage("✓ Bug report submitted successfully!", true);
-
-        form.reset();
-
-        await loadBugs();
-
-    } catch(error) {
-
-        showMessage("Error: " + error.message, false);
-
-    } finally {
-
-        button.disabled = false;
-        button.textContent = "+ Submit Bug Report";
-
+async function loadBugList(){
+  try{
+    const r=await api('/bugs');const bugs=r.bug_reports||[];
+    allBugs=bugs;
+    document.getElementById('totalBugs').textContent=bugs.length;
+    document.getElementById('criticalBugs').textContent=bugs.filter(b=>b.severity==='Critical').length;
+    document.getElementById('highBugs').textContent=bugs.filter(b=>b.severity==='High').length;
+    // Orchestration completion count is not available from GET /bugs alone.
+    // Set to "N/A" to avoid blocking the UI with 110 sequential requests.
+    const orchEl=document.getElementById('orchDone'); if(orchEl) orchEl.textContent='N/A';
+    const opts=bugs.map(b=>`<option value="${b.bug_id}">${esc((b.title||'Untitled').slice(0,42))} (${(b.bug_id||'').slice(0,8)})</option>`).join('');
+    ['triageSelect','logSelect','dupSelect','statusSelect','ctxSelect','diagSelect','rootSelect','remSelect'].forEach(id=>{const el=document.getElementById(id);if(el){const prev=el.value;el.innerHTML=opts;if(prev&&[...el.options].some(o=>o.value===prev))el.value=prev;}});
+    const rl=document.getElementById('recentList');
+    if(rl){
+      if(!bugs.length){rl.innerHTML='<div class="empty-state"><div>—</div>No recent bugs submitted.</div>';}
+      else{rl.innerHTML=bugs.slice(0,5).map(b=>`<div class="report"><h4>${esc(b.title||'Untitled')}</h4><p>${esc((b.description||'').slice(0,120))}</p><div class="report-meta"><span class="report-id">${esc(b.bug_id)}</span></div></div>`).join('');}
     }
+    renderReports(); renderCharts(bugs);
+    return bugs;
+  }catch(e){console.error(e);const rl=document.getElementById('recentList');if(rl)rl.innerHTML='<div class="empty-state"><div>⚠️</div>Failed to load bug reports: '+esc(e.message)+'</div>';return [];}
+}
 
+function renderReports(){
+  const reportList=document.getElementById('reportList');if(!reportList) return;
+  const q=(document.getElementById('searchInput')||{value:''}).value.toLowerCase();
+  const sf=document.getElementById('sevFilter')?document.getElementById('sevFilter').value:'';
+  const pf=document.getElementById('priFilter')?document.getElementById('priFilter').value:'';
+  let bugs=allBugs.filter(b=>{
+    if(q&&!((b.title||'').toLowerCase().includes(q))) return false;
+    if(sf&&b.severity!==sf) return false;
+    // Priority filter: predicted_priority not available from bug reports (requires BugContext)
+  // Disable to avoid silently excluding all results
+    return true;
+  });
+  if(!bugs.length){reportList.innerHTML='<div class="empty-state"><div>📋</div>No matching bug reports.</div>';return;}
+  reportList.innerHTML='';
+  bugs.slice().reverse().slice(0,30).forEach(async bug=>{
+    const report=document.createElement('div');report.className='report';
+    const top=document.createElement('div');top.className='report-top';
+    const details=document.createElement('div');
+    const title=document.createElement('h4');title.textContent=bug.title||'Untitled Bug';
+    const desc=document.createElement('p');desc.textContent=bug.description||'';
+    details.append(title,desc);
+    if(bug.error_log){const el=document.createElement('p');el.textContent='Error Log: '+bug.error_log;el.style.marginTop='8px';el.style.color='var(--red)';details.appendChild(el);}
+    if(bug.stack_trace){const st=document.createElement('p');st.textContent='Stack Trace: '+bug.stack_trace;st.style.marginTop='6px';st.style.color='var(--muted)';details.appendChild(st);}
+    if(bug.file_path){const at=document.createElement('p');at.textContent='📎 Attachment: '+bug.file_path.split(/[\\/]/).pop();at.style.marginTop='6px';at.style.color='var(--primary)';details.appendChild(at);}
+    const sev=document.createElement('span');sev.className='tag tag-'+(['Low','Medium','High','Critical'].includes(bug.severity)?bug.severity.toLowerCase():'medium');sev.textContent=bug.severity||'Medium';
+    top.append(details,sev);
+    const meta=document.createElement('div');meta.className='report-meta';
+    const status=document.createElement('span');status.className='tag tag-low';status.textContent=bug.status||'Submitted';
+    const id=document.createElement('span');id.className='report-id';id.textContent='ID: '+(bug.bug_id||'N/A').slice(0,10);
+    meta.append(status,id);
+    if(bug.created_at){const d=document.createElement('span');d.className='report-id';d.textContent=new Date(bug.created_at).toLocaleDateString('en-IN');meta.append(d);}
+    report.append(top,meta);reportList.appendChild(report);
+  });
+}
+
+async function loadBugs(){await loadBugList();}
+
+async function loadTriage(){const id=document.getElementById('triageSelect').value;if(!id) return;const el=document.getElementById('triageResult');showLoading(el);try{let t;try{const ctx=await api('/bug-context/'+id);t=ctx.triage;}catch(e){t=await api('/triage/'+id);}el.innerHTML=renderTriage(t);}catch(e){el.innerHTML=`<div class="empty-state"><div>⚠️</div>${esc(e.message)}</div>`;}}
+async function loadLogAnalysis(){const id=document.getElementById('logSelect').value;if(!id) return;const el=document.getElementById('logResult');showLoading(el);try{let l;try{const ctx=await api('/bug-context/'+id);l=ctx.log_analysis;}catch(e){l=await api('/log-analysis/'+id);}el.innerHTML=renderLog(l);}catch(e){el.innerHTML=`<div class="empty-state"><div>⚠️</div>${esc(e.message)}</div>`;}}
+async function runDuplicate(){const id=document.getElementById('dupSelect').value;if(!id) return;const el=document.getElementById('dupResult');showLoading(el);try{const bugs=allBugs;const b=bugs.find(x=>x.bug_id===id)||{};const payload={bug_id:id,title:b.title||'',description:b.description||'',error_log:b.error_log||'',stack_trace:b.stack_trace||''};let d;try{d=await api('/duplicate-detection/'+id);}catch(e){d=await api('/duplicate-detection/',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});}el.innerHTML=renderDup(d);}catch(e){el.innerHTML=`<div class="empty-state"><div>⚠️</div>${esc(e.message)}</div>`;}}
+async function loadStatus(){const id=document.getElementById('statusSelect').value;if(!id) return;const el=document.getElementById('statusResult');showLoading(el);try{const ctx=await api('/bug-context/'+id);el.innerHTML=renderStatus(ctx);}catch(e){el.innerHTML=`<div class="empty-state"><div>⚠️</div>${esc(e.message)}</div>`;}}
+async function loadContext(){const id=document.getElementById('ctxSelect').value;if(!id) return;const el=document.getElementById('ctxResult');showLoading(el);try{const ctx=await api('/bug-context/'+id);el.innerHTML=`<div class="result-card"><h4>Bug Context (JSON)</h4><div class="json-view">${esc(JSON.stringify(ctx,null,2))}</div></div>`;}catch(e){el.innerHTML=`<div class="empty-state"><div>⚠️</div>${esc(e.message)}</div>`;}}
+
+document.getElementById('bugForm').addEventListener('submit',async function(ev){
+  ev.preventDefault();
+  const form=ev.target;const btn=document.getElementById('submitBtn');
+  btn.disabled=true;btn.textContent='Submitting...';
+  const resEl=document.getElementById('submitResult');showLoading(resEl);
+  try{
+    const response=await fetch('/bugs',{method:'POST',body:new FormData(form)});
+    const result=await response.json();
+    if(!response.ok) throw new Error(result.detail||'Submission failed.');
+    showMessage('✓ Bug report submitted successfully!',true);
+    form.reset();
+    const bug=result.bug_report;
+    let ctx=null,dup=null;
+    try{ctx=await api('/bug-context/'+bug.bug_id);}catch(e){}
+    try{dup=await api('/duplicate-detection/',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({bug_id:bug.bug_id,title:bug.title,description:bug.description,error_log:bug.error_log||'',stack_trace:bug.stack_trace||''})});}catch(e){}
+    let html='';
+    if(ctx){html+=renderStatus(ctx);html+=renderTriage(ctx.triage);html+=renderLog(ctx.log_analysis);}
+    if(dup) html+=renderDup(dup);
+    if(!html) html='<div class="empty-state"><div>📋</div>Submitted. No agent results available yet.</div>';
+    resEl.innerHTML=html;
+    await loadBugList();
+  }catch(err){
+    showMessage('Error: '+err.message,false);
+    resEl.innerHTML=`<div class="empty-state"><div>⚠️</div>${esc(err.message)}</div>`;
+  }finally{
+    btn.disabled=false;btn.textContent='+ Submit Bug Report';
+  }
 });
 
-// Load bug reports
-async function loadBugs() {
-
-    const reportList = document.getElementById("reportList");
-
-    try {
-
-        const response = await fetch("/bugs");
-
-        if (!response.ok) {
-            throw new Error("Unable to load bug reports.");
-        }
-
-        const result = await response.json();
-        const bugs = result.bug_reports || [];
-
-        // Update dashboard statistics
-        document.getElementById("totalBugs").textContent = bugs.length;
-
-        document.getElementById("criticalBugs").textContent =
-            bugs.filter(b => b.severity === "Critical").length;
-
-        document.getElementById("highBugs").textContent =
-            bugs.filter(b => b.severity === "High").length;
-
-        document.getElementById("submittedBugs").textContent =
-            bugs.filter(b => b.status === "Submitted").length;
-
-        if (bugs.length === 0) {
-
-            reportList.innerHTML = `
-                <div class="empty-state">
-                    <div>📋</div>
-                    No bug reports yet.<br>
-                    Submit your first bug report.
-                </div>
-            `;
-
-            return;
-        }
-
-        reportList.innerHTML = "";
-
-        // Display latest reports first
-        bugs.slice().reverse().slice(0, 10).forEach(bug => {
-
-            const report = document.createElement("div");
-            report.className = "report";
-
-            const top = document.createElement("div");
-            top.className = "report-top";
-
-            const details = document.createElement("div");
-
-            const title = document.createElement("h4");
-            title.textContent = bug.title || "Untitled Bug";
-
-            const description = document.createElement("p");
-            description.textContent = bug.description || "";
-
-            details.append(title, description);
-
-            const severity = document.createElement("span");
-            severity.className = "tag tag-" +
-                (["Low", "Medium", "High", "Critical"].includes(bug.severity)
-                    ? bug.severity.toLowerCase()
-                    : "medium");
-
-            severity.textContent = bug.severity || "Medium";
-
-            top.append(details, severity);
-
-            const meta = document.createElement("div");
-            meta.className = "report-meta";
-
-            const status = document.createElement("span");
-            status.className = "tag tag-low";
-            status.textContent = bug.status || "Submitted";
-
-            const id = document.createElement("span");
-            id.className = "report-id";
-            id.textContent = "ID: " +
-                (bug.bug_id || "N/A").slice(0, 8);
-
-            meta.append(status, id);
-
-            if (bug.created_at) {
-                const date = document.createElement("span");
-                date.className = "report-id";
-                date.textContent = new Date(bug.created_at)
-                    .toLocaleDateString("en-IN");
-                meta.append(date);
-            }
-
-            report.append(top, meta);
-            reportList.appendChild(report);
-
-        });
-
-    } catch(error) {
-
-        reportList.innerHTML = `
-            <div class="empty-state">
-                <div>⚠️</div>
-                Unable to connect to the backend.<br>
-                Please check whether the server is running.
-            </div>
-        `;
-
-        console.error(error);
-
-    }
-
+// Charts
+function drawBar(canvasId,labels,values,colors){
+  const c=document.getElementById(canvasId);if(!c) return;
+  const ctx=c.getContext('2d');const W=c.width=c.offsetWidth*2;const H=c.height=c.offsetHeight*2;c.style.width=c.offsetWidth+'px';c.style.height=c.offsetHeight+'px';
+  ctx.clearRect(0,0,W,H);
+  const max=Math.max(...values,1);const barW=W/(values.length*1.6);const gap=barW*0.6;
+  values.forEach((v,i)=>{
+    const x=i*(barW+gap)+gap;const h=(v/max)*(H-40);const y=H-20-h;
+    ctx.fillStyle=colors[i%colors.length];ctx.fillRect(x,y,barW,h);
+    ctx.fillStyle='#8b93a7';ctx.font='20px Inter';ctx.textAlign='center';ctx.fillText(labels[i],x+barW/2,H-4);
+    ctx.fillStyle='#e8ecf4';ctx.font='bold 22px Inter';ctx.fillText(v,x+barW/2,y-6);
+  });
+}
+function renderCharts(bugs){
+  const sevCount={Critical:0,High:0,Medium:0,Low:0};
+  const priCount={P1:0,P2:0,P3:0,P4:0,P5:0};
+  const compCount={};
+  const orchCount={completed:0,partial:0,insufficient_data:0,failed:0,skipped:0};
+  Promise.all(bugs.slice(0,50).map(async b=>{
+    const sev=b.severity;
+    if(sevCount[sev]!==undefined) sevCount[sev]++;
+  })).then(()=>{
+    drawBar('sevChart',Object.keys(sevCount),Object.values(sevCount),['#ef4444','#f59e0b','#3b82f6','#22c55e']);
+    drawBar('priChart',Object.keys(priCount),Object.values(priCount),['#ef4444','#f59e0b','#3b82f6','#22c55e','#a78bfa']);
+    drawBar('compChart',[],[],['#7c6cf0']);
+    drawBar('orchChart',Object.keys(orchCount),Object.values(orchCount),['#22c55e','#f59e0b','#ef4444','#ef4444','#8b93a7']);
+  });
 }
 
-// Load reports when page opens
-loadBugs();
+async function init(){await loadBugList();}
+init();
+async function populateDiagSelect(){const sel=document.getElementById('diagSelect');if(!sel) return;try{const bugs=await api('/bugs');sel.innerHTML=bugs.map(b=>`<option value="${esc(b.bug_id)}">${esc(b.bug_id)} - ${esc(b.title||'')}</option>`).join('');}catch(e){}}
+async function loadDiagnosis(){const id=document.getElementById('diagSelect').value;if(!id) return;const el=document.getElementById('diagResult');showLoading(el);try{let ctx;try{ctx=await api('/bug-context/'+id);}catch(e){await api('/orchestrate/'+id);ctx=await api('/bug-context/'+id);}el.innerHTML=renderDiagnosis(ctx);}catch(e){el.innerHTML=`<div class="empty-state"><div>⚠️</div>${esc(e.message)}</div>`;}}
+async function refreshDiagnosis(){const id=document.getElementById('diagSelect').value;if(!id) return;try{await api('/orchestrate/'+id,{method:'POST'});}catch(e){}await loadDiagnosis();}
+function nv(v){return (v==null||v==='')?'Not available':v;}
+function renderDiagnosis(ctx){
+  if(!ctx) return '<div class="empty-state"><div>—</div>No diagnosis available.</div>';
+  const t=ctx.triage||{};const l=ctx.log_analysis||{};const rc=ctx.root_cause||{};const dup=ctx.duplicate_detection||{};const rem=ctx.remediation||{};
+  let html='';
+  html+=`<div class="result-card"><h4>Bug Overview</h4><div class="kv"><div class="k">Bug ID</div><div class="v">${esc(ctx.bug_id)}</div><div class="k">Title</div><div class="v">${esc(ctx.title)}</div><div class="k">Description</div><div class="v">${esc(ctx.description)}</div><div class="k">Status</div><div class="v">${badgeStatus(ctx.analysis_status||'completed')}</div></div></div>`;
+  // Triage
+  const c=t.confidence_scores||{};
+  html+=`<div class="result-card"><h4>Triage</h4><div class="kv"><div class="k">Severity</div><div class="v">${esc(nv(t.predicted_severity))}</div><div class="k">Priority</div><div class="v">${esc(nv(t.predicted_priority))}</div><div class="k">Component</div><div class="v">${esc(nv(t.affected_component))}</div><div class="k">Status</div><div class="v">${esc(nv(t.analysis_status))}</div><div class="k">Severity Conf.</div><div class="v">${confBar(c.severity)}</div><div class="k">Priority Conf.</div><div class="v">${confBar(c.priority)}</div><div class="k">Component Conf.</div><div class="v">${confBar(c.component)}</div></div></div>`;
+  // Log
+  html+=`<div class="result-card"><h4>Log Analysis</h4><div class="kv"><div class="k">Exception</div><div class="v">${esc(nv(l.exception_type))}</div><div class="k">Error Message</div><div class="v">${esc(nv(l.error_message))}</div><div class="k">File</div><div class="v">${esc(nv(l.failure_file))}</div><div class="k">Class</div><div class="v">${esc(nv(l.failure_class))}</div><div class="k">Method</div><div class="v">${esc(nv(l.failure_method))}</div><div class="k">Line</div><div class="v">${esc(nv(l.failure_line))}</div><div class="k">Confidence</div><div class="v">${confBar(l.confidence&&l.confidence.overall)}</div></div></div>`;
+  // Root cause
+  let rchtml='';
+  const hyps=rc.root_cause_hypotheses||[];
+  if(hyps.length){rchtml=hyps.map(h=>`<div style="margin-bottom:8px;"><strong>${esc(h.hypothesis_id||'')}</strong> ${esc(h.cause_description||'')} <small>(${Math.round((h.confidence_score||0)*100)}%)</small><br><small style="color:var(--muted);">${esc(h.reasoning||'')}</small></div>`).join('');}
+  const ev=rc.supporting_evidence||[];
+  const refs=rc.historical_bug_references||[];
+  html+=`<div class="result-card"><h4>Root Cause</h4>${rchtml||'<div class="empty-state">No hypotheses.</div>'}<div style="margin-top:8px;font-size:12px;color:var(--muted);">Evidence: ${ev.map(e=>esc(e.historical_bug_id||'')).join(', ')||'none'} | Refs: ${refs.map(esc).join(', ')||'none'}</div><div style="margin-top:6px;">${esc(nv(rc.reasoning))}</div></div>`;
+  // Duplicate
+  const cands=dup.candidates||[];
+  let duphtml=cands.map(c=>`<div style="margin-bottom:6px;"><strong>${esc(c.bug_id)}</strong> ${Math.round((c.similarity_score||0)*100)}% - ${esc(c.classification||'')} (${esc(c.component||'')})<br><small style="color:var(--muted);">${esc(c.match_explanation||'')} Res: ${esc(c.historical_resolution||'N/A')}</small></div>`).join('');
+  html+=`<div class="result-card"><h4>Duplicate Detection</h4><div>Status: ${esc(nv(dup.overall_classification))}</div>${duphtml||'<div class="empty-state">No candidates.</div>'}</div>`;
+  // Remediation
+  const recs=rem.recommendations||[];
+  let remhtml=recs.map(r=>`<div style="margin-bottom:8px;"><strong>${esc(r.title)}</strong> (${Math.round((r.confidence_score||0)*100)}%)<br><small style="color:var(--muted);">${(r.action_steps||[]).map(esc).join('; ')}</small><br><small style="color:var(--muted);">Sources: ${(r.evidence_sources||[]).join(', ')} | Type: ${esc(r.recommendation_type)} | Status: ${esc(r.status)}</small></div>`).join('');
+  html+=`<div class="result-card"><h4>Remediation</h4>${remhtml||'<div class="empty-state">No recommendations.</div>'}<div style="margin-top:6px;">${esc(nv(rem.reasoning))}</div></div>`;
+  // Overall
+  html+=`<div class="result-card"><h4>Overall Diagnosis</h4><div class="kv"><div class="k">Status</div><div class="v">${esc(nv(ctx.analysis_status||rem.overall_status))}</div><div class="k">Limitations</div><div class="v">${esc(nv(rem.limitations||rc.limitations))}</div></div></div>`;
+  return html;
+}
+populateDiagSelect();
+setInterval(populateDiagSelect, 5000);
+
+async function loadRootCause(){const id=document.getElementById('rootSelect').value;if(!id) return;const el=document.getElementById('rootResult');showLoading(el);try{const ctx=await api('/bug-context/'+id);el.innerHTML=renderRootCause(ctx.root_cause);}catch(e){el.innerHTML=`<div class="empty-state"><div>⚠️</div>${esc(e.message)}</div>`;}}
+function renderRootCause(rc){if(!rc) return '<div class="empty-state"><div>—</div>No root cause result available.</div>';const hyps=rc.root_cause_hypotheses||[];let h=hyps.map(x=>`<div><strong>${esc(x.hypothesis_id||'')}</strong> ${esc(x.cause_description||'')} <small>(${Math.round((x.confidence_score||0)*100)}%)</small><br><small style="color:var(--muted);">${esc(x.reasoning||'')}</small></div>`).join('')||'<div class="empty-state">No hypotheses.</div>';const ev=rc.supporting_evidence||[];return `<div class="result-card"><h4>Root Cause Analysis</h4><div class="kv"><div class="k">Status</div><div class="v">${esc(rc.status)}</div><div class="k">Confidence</div><div class="v">${confBar(rc.confidence_score)}</div></div>${h}<div style="margin-top:8px;font-size:12px;color:var(--muted);">Evidence: ${ev.map(e=>esc(e.historical_bug_id||'')).join(', ')||'none'}</div><div style="margin-top:6px;">${esc(rc.reasoning||'')}</div><div style="margin-top:6px;font-size:11px;color:var(--muted);">${esc(rc.limitations||'')}</div></div>`;}
+async function loadRemediation(){const id=document.getElementById('remSelect').value;if(!id) return;const el=document.getElementById('remResult');showLoading(el);try{const ctx=await api('/bug-context/'+id);el.innerHTML=renderRemediation(ctx.remediation);}catch(e){el.innerHTML=`<div class="empty-state"><div>⚠️</div>${esc(e.message)}</div>`;}}
+function renderRemediation(rem){if(!rem) return '<div class="empty-state"><div>—</div>No remediation result available.</div>';const recs=rem.recommendations||[];let r=recs.map(x=>`<div style="margin-bottom:8px;"><strong>${esc(x.title)}</strong> (${Math.round((x.confidence_score||0)*100)}%)<br><small style="color:var(--muted);">${(x.action_steps||[]).map(esc).join('; ')}</small><br><small style="color:var(--muted);">Sources: ${(x.evidence_sources||[]).join(', ')} | Type: ${esc(x.recommendation_type)} | Status: ${esc(x.status)}</small></div>`).join('')||'<div class="empty-state">No recommendations.</div>';return `<div class="result-card"><h4>Remediation</h4>${r}<div style="margin-top:6px;">${esc(rem.reasoning||'')}</div><div style="margin-top:6px;font-size:11px;color:var(--muted);">${esc(rem.limitations||'')}</div></div>`;}
+
+
+async function loadAnalytics(){const el=document.getElementById('analyticsResult');if(!el) return;showLoading(el);try{const o=await api('/analytics/overview');const d=await api('/analytics/distributions');el.innerHTML=`<div class="kv"><div class="k">Historical</div><div class="v">${esc(o.historical_total)}</div><div class="k">Submitted</div><div class="v">${esc(o.submitted_total)}</div><div class="k">Combined</div><div class="v">${esc(o.combined_total)}</div></div>`;}catch(e){el.innerHTML=`<div class="empty-state">${esc(e.message)}</div>`;}}
 
 </script>
-
 </body>
 </html>

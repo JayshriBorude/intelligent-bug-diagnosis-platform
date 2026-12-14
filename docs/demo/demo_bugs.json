@@ -1,0 +1,52 @@
+[
+  {
+    "id": 1,
+    "name": "Database Connection Timeout",
+    "title": "Database connection timeout on dashboard",
+    "description": "Dashboard reports page fails to load due to database connection timeout",
+    "severity": "High",
+    "error_log": "ERROR database: timeout after 30s",
+    "stack_trace": "File \"database.py\", line 25, in create_connection\nTimeoutError: Database connection timed out",
+    "file": "test_files/sample_error.txt"
+  },
+  {
+    "id": 2,
+    "name": "Authentication Failure",
+    "title": "Invalid authentication token causes login failure",
+    "description": "Users cannot log in because authentication token validation fails",
+    "severity": "Critical",
+    "error_log": "ERROR auth: failed to validate token",
+    "stack_trace": "File \"auth.py\", line 34, in authenticate_user\nPermissionError: Invalid authentication token",
+    "file": "test_files/sample_error.log"
+  },
+  {
+    "id": 3,
+    "name": "Null Pointer Exception",
+    "title": "NullPointerException on user login",
+    "description": "Application crashes with NullPointerException when user session is null",
+    "severity": "High",
+    "error_log": "ERROR login: null reference",
+    "stack_trace": "File \"login.py\", line 10, in handle_login\nAttributeError: NoneType object has no attribute user",
+    "file": "test_files/sample_error.py"
+  },
+  {
+    "id": 4,
+    "name": "API Response Failure",
+    "title": "External API returns 500 error",
+    "description": "API client fails to handle 500 response from external service",
+    "severity": "Medium",
+    "error_log": "ERROR api: HTTP 500 Internal Server Error",
+    "stack_trace": "File \"api_client.py\", line 20, in call\nHTTPError: 500 Server Error",
+    "file": "test_files/sample_error.json"
+  },
+  {
+    "id": 5,
+    "name": "File Processing Failure",
+    "title": "File processor crashes on malformed input",
+    "description": "File processing module throws ValueError on malformed input data",
+    "severity": "Medium",
+    "error_log": "ERROR file_processor: invalid input format",
+    "stack_trace": "File \"file_processor.py\", line 15, in process\nValueError: invalid input format",
+    "file": "test_files/sample_error.txt"
+  }
+]

@@ -155,3 +155,35 @@ The final technology choices may be refined based on implementation requirements
 **Milestone:** M1.1 – Research and Technical Understanding  
 **Project:** Intelligent Bug Diagnosis Platform with Fix Recommendation Assistance  
 **Internship:** Infosys Springboard Virtual Internship
+
+---
+
+## Actual Technology Stack (M4.4)
+
+### Backend
+- Python 3.12.6
+- FastAPI, Uvicorn
+- PyMongo (MongoDB driver)
+- python-dotenv
+- Pydantic
+
+### AI / ML
+- ChromaDB (vector store, ~21,500 records)
+- SentenceTransformers (all-MiniLM-L6-v2, 384-dim)
+- No LLM, no LangChain, no LangGraph
+
+### Frontend
+- Static HTML/JS/CSS (single file: backend/static/index.html)
+- No React, no build step
+
+### Data
+- MongoDB (bug_diagnosis_db) � persistent, optional
+- CSV datasets (Eclipse, Mozilla, NetBeans, OpenOffice) � read-only
+- ChromaDB persistent storage (data/chroma_db/)
+
+### Testing
+- pytest, FastAPI TestClient
+- 11 test files, 69+ tests passing (M4.3 integration)
+
+### Not used (despite design docs)
+- React, Gemini, LangChain, LangGraph, document chunking

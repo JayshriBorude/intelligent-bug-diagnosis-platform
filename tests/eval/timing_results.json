@@ -1,0 +1,34 @@
+{
+  "warmup_seconds": 0.018,
+  "n_bugs": 3,
+  "triage": {
+    "min": 0.0329,
+    "max": 0.0382,
+    "mean": 0.0358
+  },
+  "log_analysis": {
+    "min": 0.0001,
+    "max": 0.0003,
+    "mean": 0.0002
+  },
+  "duplicate_detection": {
+    "min": 0.0335,
+    "max": 0.0431,
+    "mean": 0.0378
+  },
+  "root_cause": {
+    "min": 0.029,
+    "max": 0.2243,
+    "mean": 0.0954
+  },
+  "remediation": {
+    "min": 0.0199,
+    "max": 0.2136,
+    "mean": 0.0851
+  },
+  "orchestration_e2e": {
+    "min": 0.1167,
+    "max": 0.14,
+    "mean": 0.1258
+  }
+}

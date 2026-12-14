@@ -1,0 +1,178 @@
+{
+  "positive": [
+    {
+      "bug_id": "550048",
+      "description": "Remove \"Are you sure you want to \" from text"
+    },
+    {
+      "bug_id": "550074",
+      "description": "Request for commit rights to SimRel repo"
+    },
+    {
+      "bug_id": "550227",
+      "description": "Assign resource pack to project Eclipse.platform"
+    },
+    {
+      "bug_id": "550248",
+      "description": "Windows test machine is down"
+    },
+    {
+      "bug_id": "550336",
+      "description": "Staging view freezes on commit (NPE in AbstractTextEditor$TextEditorSavable.isDirty)"
+    },
+    {
+      "bug_id": "550366",
+      "description": "[ELK] Add an action to export the ELK graph corresponding to a Sirius diagram"
+    },
+    {
+      "bug_id": "550368",
+      "description": "[ELK] All ELK algorithm options are not avalaible in VSM"
+    },
+    {
+      "bug_id": "550373",
+      "description": "[ELK] Do not call BorderItemAwareLayoutProvider when an ELK layout algorithm is used."
+    },
+    {
+      "bug_id": "550374",
+      "description": "[ELK] Allow to made specific changes linked to semantic aspects before and after the layout"
+    },
+    {
+      "bug_id": "550382",
+      "description": "Allow label located outside of a node, or border node, to be \"everywhere\" around the node"
+    },
+    {
+      "bug_id": "550389",
+      "description": "[ELK] Improve ELK graph transformation"
+    },
+    {
+      "bug_id": "550467",
+      "description": "Capella - [XHTMLDocGen] static character encoding for the generated pages"
+    },
+    {
+      "bug_id": "550503",
+      "description": "[14] Support for Java 14"
+    },
+    {
+      "bug_id": "550511",
+      "description": "JIPP Request for project Che4z"
+    },
+    {
+      "bug_id": "550583",
+      "description": "Fix files that have ended up with CRLF in the git repository"
+    },
+    {
+      "bug_id": "550590",
+      "description": "Please build the localbuild.xml as part of an incremental build too"
+    },
+    {
+      "bug_id": "550598",
+      "description": "Create additional repository for che4z"
+    },
+    {
+      "bug_id": "550844",
+      "description": "Cannot push to gerrit: An error happened while checking if user has a signed agreement"
+    },
+    {
+      "bug_id": "550891",
+      "description": "[10.15] Support macOS 10.15 (Catalina)"
+    },
+    {
+      "bug_id": "550926",
+      "description": "SVG image used as style have their background color computed incorrectly."
+    }
+  ],
+  "negative": [
+    {
+      "bug_id": "127812",
+      "description": "OpenOffice for OS/2 crashes doing an export as XHTML"
+    },
+    {
+      "bug_id": "1601341",
+      "description": "Commit Access (Level 3) for Chris Fallin (cfallin@mozilla.com)"
+    },
+    {
+      "bug_id": "126142",
+      "description": "copy and paste bug on calc diagrams, no datarange modification possible on copied diagram"
+    },
+    {
+      "bug_id": "255560",
+      "description": "[newcodemodel] Exception: Invalid file in the directive: [3822-3848] annotation=null/usr/include/iso/stdio_iso.h #define stderr"
+    },
+    {
+      "bug_id": "548400",
+      "description": "[proposal] technology.cloe"
+    },
+    {
+      "bug_id": "123085",
+      "description": "check spelling as you type fails to work"
+    },
+    {
+      "bug_id": "550582",
+      "description": "Allow to show shortcut popup only for mouse interaction"
+    },
+    {
+      "bug_id": "547088",
+      "description": "[UI] Category Manifest editor should not became dirty after tab switch"
+    },
+    {
+      "bug_id": "126412",
+      "description": "Suggestion: Add \"Copy with full precision\" for Base tables"
+    },
+    {
+      "bug_id": "551917",
+      "description": "[Moka] NullPointException on call of DiagramHandler(Model)"
+    },
+    {
+      "bug_id": "552951",
+      "description": "aspectjtools.jar & aspectjweaver.jar - internal API usage in Java 11"
+    },
+    {
+      "bug_id": "554889",
+      "description": "HTMLdump generated Logical LF page has non-clickable [LFCD]s"
+    },
+    {
+      "bug_id": "555080",
+      "description": "[DWF_DS_20] Functions shall be considered as allocated if all their subfunctions are allocated."
+    },
+    {
+      "bug_id": "1601110",
+      "description": "Remove XUL content type (vnd.mozilla.xul+xml)"
+    },
+    {
+      "bug_id": "1601697",
+      "description": "Add mochitests for configuring settings in about:profiling"
+    },
+    {
+      "bug_id": "552819",
+      "description": "[Passage] org.eclipse.passage.lic.api.access.AccessManager#examinePermissons method name contains typo"
+    },
+    {
+      "bug_id": "549143",
+      "description": "Improve HTTP Proxy handling  for \"manual\" proxy settings and \"native\" at all"
+    },
+    {
+      "bug_id": "549886",
+      "description": "Update the ECD Tools Participation Agreement"
+    },
+    {
+      "bug_id": "256783",
+      "description": "Some results are missing in instrumented method profiling"
+    },
+    {
+      "bug_id": "126573",
+      "description": "Update English dictionary to version 2015.10.01"
+    }
+  ],
+  "metrics": {
+    "TP": 0,
+    "FP": 0,
+    "TN": 20,
+    "FN": 20,
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0,
+    "accuracy": 0.5,
+    "n_pos": 20,
+    "n_neg": 20
+  }
+}

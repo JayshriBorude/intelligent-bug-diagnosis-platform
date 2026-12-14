@@ -331,3 +331,30 @@ flowchart TD
     P --> J
     P --> L
 ```
+
+
+---
+
+## As-Built Architecture (M4.4)
+
+### Actual Implementation (not proposed)
+
+- **Frontend:** Single-file static HTML/JS/CSS served by FastAPI (ackend/static/index.html). NOT React.
+- **Backend:** FastAPI with 26+ endpoints across 9 router tags.
+- **Orchestration:** Custom sequential OrchestrationService (NOT LangGraph). Steps: Triage ? Log Analysis ? Duplicate Detection ? Root Cause ? Remediation. Each independently fail-safe.
+- **RAG:** Direct ChromaDB retrieval via search_similar_bugs(). NO LLM generation stage. Embedding model: all-MiniLM-L6-v2 (384-dim).
+- **Agents:** 5 deterministic heuristic agents. No LLM, no LangChain.
+- **Storage:** MongoDB (persistent, optional) or in-memory fallback. Collections: bug_reports, bug_contexts, triage_results, log_analysis_results, duplicate_detection_results, root_cause_results, remediation_results.
+- **Knowledge Base:** ChromaDB historical_bug_reports (~21,500 records). M4.2 adds curated ingestion via POST /knowledge/ingest.
+- **Analytics:** M4.1 Defect Pattern Analytics (GET /analytics/overview, /distributions, /trends).
+- **Uploads:** TXT/LOG/PY/JSON/PDF, max 5 MB, stored in ackend/uploads/.
+
+### Proposed vs Actual
+
+| Design doc claim | Actual implementation |
+|---|---|
+| React frontend | Static HTML/JS |
+| Gemini LLM | No LLM (deterministic) |
+| LangChain RAG | Direct ChromaDB queries |
+| LangGraph orchestration | Custom sequential service |
+| Document chunking | One document per bug |

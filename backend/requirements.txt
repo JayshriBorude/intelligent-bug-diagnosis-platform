@@ -1,7 +1,9 @@
-
 fastapi
 uvicorn
 pymongo
 python-multipart
 pydantic
 python-dotenv
+chromadb
+sentence-transformers
+torch

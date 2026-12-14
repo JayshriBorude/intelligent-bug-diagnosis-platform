@@ -118,3 +118,64 @@ Infosys Springboard Virtual Internship
 Batch: 2026–2027
 
 **Project:** Creation of Intelligent Bug Diagnosis Platform with Fix Recommendation Assistance
+
+## Setup and Installation
+
+### Prerequisites
+
+- Python 3.10+ (tested with 3.12.6)
+- MongoDB (local instance or MongoDB Atlas) � required for persistent bug report storage
+- Git
+
+### Install dependencies
+
+``bash
+pip install -r backend/requirements.txt
+``n
+Dependencies: fastapi, uvicorn, pymongo, python-multipart, pydantic, python-dotenv, chromadb, sentence-transformers, torch.
+
+### Configure MongoDB
+
+1. Copy .env.example to backend/.env:
+   ``bash
+   cp .env.example backend/.env
+   ``n2. Edit backend/.env and set your MongoDB connection string:
+   ``n   MONGODB_URL=mongodb://localhost:27017
+   ``n   or your MongoDB Atlas URI.
+
+**Important:** backend/.env contains private credentials. It is listed in .gitignore and must never be committed to Git.
+
+### Start the backend
+
+From the project root:
+
+``bash
+python -m uvicorn backend.main:app --reload --reload-dir backend
+``n
+The backend starts at http://127.0.0.1:8000. The frontend dashboard is served at http://127.0.0.1:8000/. API docs (Swagger) are at http://127.0.0.1:8000/docs.
+
+### Verify MongoDB connection
+
+On startup, the console should print:
+
+``nMongoDB connected successfully!
+``n
+If MongoDB is unavailable, a warning is printed:
+
+``nWARNING: MongoDB not connected. Using in-memory storage (data will not persist across restarts).
+``n
+You can also verify via the API:
+
+``bash
+curl http://127.0.0.1:8000/bugs
+``n
+This should return previously stored bug reports.
+
+### Database and collections
+
+- **Database:** bug_diagnosis_db
+- **Collections:** bug_reports, bug_contexts, triage_results, log_analysis_results, duplicate_detection_results, root_cause_results, remediation_results
+
+### ChromaDB (historical knowledge base)
+
+The historical defect knowledge base is stored in data/chroma_db/ (ChromaDB persistent collection historical_bug_reports, ~21,500 records). This directory is gitignored. Do not delete or rebuild it.

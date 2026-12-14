@@ -1,0 +1,43 @@
+# Environment variables and sensitive files
+.env
+backend/.env
+*.env
+.env.*
+!.env.example
+
+# Uploaded attachments
+backend/uploads/
+uploads/
+
+# ChromaDB vector store
+data/chroma_db/
+*.sqlite3
+
+# Python bytecode and caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Virtual environments
+venv/
+.venv/
+env/
+ENV/
+
+# OS and IDE files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Experimental trained models
+experiments/m2_5/models/
+
+# Exclude intermediate and raw datasets
+data/raw/*.csv
+data/processed/*
+!data/processed/bugs_final.csv
+
+# Python cache
+**/__pycache__/
