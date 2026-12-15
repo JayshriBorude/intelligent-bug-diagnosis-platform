@@ -1,7 +1,10 @@
+import pytest
 from fastapi.testclient import TestClient
 from backend.main import app
 from backend.services.analytics_agent import get_overview, get_distributions, get_trends
 client=TestClient(app)
+
+pytestmark = pytest.mark.database
 
 def test_overview_no_double_count():
     o=get_overview()

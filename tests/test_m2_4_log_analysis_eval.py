@@ -17,6 +17,8 @@ import pytest
 from backend.services.schemas import LogAnalysisRequest
 from backend.services.log_analysis_agent import LogAnalysisAgent
 
+pytestmark = pytest.mark.safe
+
 # ---------------------------------------------------------------------------
 # Curated cases: (name, log_text, expected dict)
 # expected uses None for fields that should not be present.

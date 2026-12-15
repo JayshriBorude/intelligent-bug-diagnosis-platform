@@ -60,6 +60,7 @@ _MOCK_HITS = [
 # Unit tests — agent
 # ---------------------------------------------------------------------------
 
+@pytest.mark.safe
 def test_empty_input_returns_insufficient_data():
     agent = DuplicateDetectionAgent()
     req = DuplicateDetectionRequest(bug_id="e1", title="", description="", error_log="", stack_trace="")
@@ -69,6 +70,7 @@ def test_empty_input_returns_insufficient_data():
     assert resp.candidates == []
 
 
+@pytest.mark.safe
 def test_non_empty_input_returns_candidates():
     agent = DuplicateDetectionAgent()
     req = DuplicateDetectionRequest(bug_id="t1", description="NullPointerException in login handler")
@@ -79,6 +81,7 @@ def test_non_empty_input_returns_candidates():
     assert resp.candidates[0].bug_id == "h1"
 
 
+@pytest.mark.safe
 def test_similarity_threshold_flags_duplicates():
     agent = DuplicateDetectionAgent()
     req = DuplicateDetectionRequest(
@@ -94,6 +97,7 @@ def test_similarity_threshold_flags_duplicates():
     assert resp.duplicate_count == 1
 
 
+@pytest.mark.safe
 def test_no_duplicates_when_threshold_high():
     agent = DuplicateDetectionAgent()
     req = DuplicateDetectionRequest(
@@ -106,6 +110,7 @@ def test_no_duplicates_when_threshold_high():
     assert resp.duplicate_count == 0
 
 
+@pytest.mark.safe
 def test_l2_to_cosine_conversion():
     # ChromaDB returns squared L2 distance for normalized embeddings.
     # Formula: cosine = 1 - distance / 2  (empirically verified, sq_err=0)
@@ -120,6 +125,7 @@ def test_l2_to_cosine_conversion():
     assert _l2_to_cosine(3.0) == 0.0
 
 
+@pytest.mark.safe
 def test_candidates_sorted_by_score_descending():
     agent = DuplicateDetectionAgent()
     req = DuplicateDetectionRequest(bug_id="t4", description="crash")
@@ -129,6 +135,7 @@ def test_candidates_sorted_by_score_descending():
     assert scores == sorted(scores, reverse=True)
 
 
+@pytest.mark.safe
 def test_chromadb_failure_returns_empty_candidates():
     agent = DuplicateDetectionAgent()
     req = DuplicateDetectionRequest(bug_id="t5", description="crash on login")
@@ -139,6 +146,7 @@ def test_chromadb_failure_returns_empty_candidates():
     assert resp.is_duplicate is False
 
 
+@pytest.mark.safe
 def test_store_and_retrieve_in_memory():
     agent = DuplicateDetectionAgent()
     req = DuplicateDetectionRequest(bug_id="store1", description="crash")
@@ -151,6 +159,7 @@ def test_store_and_retrieve_in_memory():
     assert retrieved["bug_id"] == "store1"
 
 
+@pytest.mark.safe
 def test_get_stored_result_unknown_returns_none():
     assert DuplicateDetectionAgent.get_stored_result("does-not-exist") is None
 
@@ -159,6 +168,7 @@ def test_get_stored_result_unknown_returns_none():
 # API integration tests
 # ---------------------------------------------------------------------------
 
+@pytest.mark.integration
 def test_api_post_duplicate_detection():
     client = TestClient(app)
     with patch("backend.services.duplicate_detection_agent.search_similar_bugs", return_value=_MOCK_HITS):
@@ -175,6 +185,7 @@ def test_api_post_duplicate_detection():
     assert "analysis_status" in data
 
 
+@pytest.mark.integration
 def test_api_post_empty_input_returns_insufficient_data():
     client = TestClient(app)
     r = client.post("/duplicate-detection/", json={"bug_id": "api2"})
@@ -182,6 +193,7 @@ def test_api_post_empty_input_returns_insufficient_data():
     assert r.json()["analysis_status"] == "insufficient_data"
 
 
+@pytest.mark.integration
 def test_api_get_stored_result():
     client = TestClient(app)
     with patch("backend.services.duplicate_detection_agent.search_similar_bugs", return_value=_MOCK_HITS):
@@ -191,6 +203,7 @@ def test_api_get_stored_result():
     assert r.json()["bug_id"] == "api3"
 
 
+@pytest.mark.integration
 def test_api_get_unknown_returns_404():
     client = TestClient(app)
     r = client.get("/duplicate-detection/does-not-exist-xyz")
@@ -201,6 +214,7 @@ def test_api_get_unknown_returns_404():
 # Orchestration integration
 # ---------------------------------------------------------------------------
 
+@pytest.mark.safe
 def test_orchestration_includes_duplicate_detection():
     report = {
         "bug_id": "orch1",

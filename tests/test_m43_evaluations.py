@@ -1,3 +1,4 @@
+import pytest
 import time
 from unittest.mock import MagicMock, patch
 
@@ -11,6 +12,7 @@ from backend.services.schemas import DuplicateDetectionRequest
 client = TestClient(app)
 
 
+@pytest.mark.safe
 def test_duplicate_metrics_synthetic():
     # Labelled: 2 queries expected duplicate-like (similar text) vs 2 unrelated.
     # Use mocked search to make deterministic metrics.
@@ -36,6 +38,7 @@ def test_duplicate_metrics_synthetic():
     assert prec == 1.0 and rec == 1.0 and f1 == 1.0
 
 
+@pytest.mark.database
 def test_rag_hit_rate():
     hits = search_similar_bugs("application crashes on login", top_k=5)
     assert isinstance(hits, list)
@@ -45,6 +48,7 @@ def test_rag_hit_rate():
         assert 0.0 <= s <= 1.0
 
 
+@pytest.mark.database
 def test_processing_time():
     t0 = time.perf_counter()
     from backend.services.triage_agent import TriageAgent
@@ -54,6 +58,7 @@ def test_processing_time():
     assert t1 - t0 > 0
 
 
+@pytest.mark.safe
 def test_failure_isolation():
     from backend.services.orchestration_service import OrchestrationService
     with patch("backend.services.orchestration_service.TriageAgent") as MT:

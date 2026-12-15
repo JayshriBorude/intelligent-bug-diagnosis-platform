@@ -7,6 +7,8 @@ from backend.main import app
 
 client = TestClient(app)
 
+pytestmark = pytest.mark.integration
+
 def _submit(title, description, severity, error_log, stack_trace):
     return client.post("/bugs", data={"title": title, "description": description, "severity": severity, "error_log": error_log, "stack_trace": stack_trace})
 

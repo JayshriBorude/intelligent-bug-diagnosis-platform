@@ -21,6 +21,8 @@ import pytest
 from backend.services.schemas import TriageRequest
 from backend.services.triage_agent import TriageAgent, SEVERITY_LABEL_MAP
 
+pytestmark = pytest.mark.database
+
 EVAL_PATH = ROOT / "data" / "processed" / "m2_4_eval_set.csv"
 MISCLASS_PATH = ROOT / "data" / "processed" / "m2_4_triage_misclassified.csv"
 

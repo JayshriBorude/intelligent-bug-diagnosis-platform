@@ -1,8 +1,11 @@
+import pytest
 from unittest.mock import MagicMock, patch
 from fastapi.testclient import TestClient
 from backend.main import app
 import backend.services.knowledge_ingest_service as kis
 client=TestClient(app)
+
+pytestmark = pytest.mark.integration
 
 def _valid(bid="kb-1"):
     return {"bug_id":bid,"title":"t","description":"DB timeout fix","component":"Database","severity":"High","resolution_status":"resolved","root_cause":"Connection pool misconfigured","resolution":"Increased timeout","confirmed_fix":"Set timeout=30","approved":True}

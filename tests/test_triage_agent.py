@@ -41,6 +41,7 @@ def agent() -> TriageAgent:
 # Severity classification tests
 # ---------------------------------------------------------------------------
 
+@pytest.mark.safe
 def test_severity_critical(agent: TriageAgent) -> None:
     req = TriageRequest(
         title="Application crashes on login with data loss",
@@ -54,6 +55,7 @@ def test_severity_critical(agent: TriageAgent) -> None:
     assert res.analysis_status in ("completed", "partial")
 
 
+@pytest.mark.safe
 def test_severity_high(agent: TriageAgent) -> None:
     req = TriageRequest(
         title="Error when saving file",
@@ -65,6 +67,7 @@ def test_severity_high(agent: TriageAgent) -> None:
     assert 0.0 <= res.confidence_scores.severity <= 1.0
 
 
+@pytest.mark.safe
 def test_severity_medium(agent: TriageAgent) -> None:
     req = TriageRequest(
         title="Warning displayed on settings page",
@@ -75,6 +78,7 @@ def test_severity_medium(agent: TriageAgent) -> None:
     assert 0.0 <= res.confidence_scores.severity <= 1.0
 
 
+@pytest.mark.safe
 def test_severity_low(agent: TriageAgent) -> None:
     req = TriageRequest(
         title="Feature request: dark mode",
@@ -89,6 +93,7 @@ def test_severity_low(agent: TriageAgent) -> None:
 # Priority classification tests
 # ---------------------------------------------------------------------------
 
+@pytest.mark.safe
 def test_priority_range(agent: TriageAgent) -> None:
     cases = [
         ("System outage, cannot access anything", "P1"),
@@ -109,6 +114,7 @@ def test_priority_range(agent: TriageAgent) -> None:
 # Component identification tests
 # ---------------------------------------------------------------------------
 
+@pytest.mark.safe
 def test_component_ui(agent: TriageAgent) -> None:
     req = TriageRequest(
         title="Button misaligned in UI",
@@ -119,6 +125,7 @@ def test_component_ui(agent: TriageAgent) -> None:
     assert 0.0 <= res.confidence_scores.component <= 1.0
 
 
+@pytest.mark.safe
 def test_component_core(agent: TriageAgent) -> None:
     req = TriageRequest(
         title="Kernel panic in core module",
@@ -129,6 +136,7 @@ def test_component_core(agent: TriageAgent) -> None:
     assert 0.0 <= res.confidence_scores.component <= 1.0
 
 
+@pytest.mark.safe
 def test_component_user_supplied(agent: TriageAgent) -> None:
     req = TriageRequest(
         title="Bug in payment module",
@@ -146,6 +154,7 @@ def test_component_user_supplied(agent: TriageAgent) -> None:
 # Confidence and reasoning tests
 # ---------------------------------------------------------------------------
 
+@pytest.mark.safe
 def test_confidence_scores_in_range(agent: TriageAgent) -> None:
     req = TriageRequest(
         title="Critical crash on startup",
@@ -157,6 +166,7 @@ def test_confidence_scores_in_range(agent: TriageAgent) -> None:
         assert 0.0 <= score <= 1.0, f"Confidence {score} out of range"
 
 
+@pytest.mark.safe
 def test_reasoning_non_empty(agent: TriageAgent) -> None:
     req = TriageRequest(
         title="Login fails with error",
@@ -173,16 +183,19 @@ def test_reasoning_non_empty(agent: TriageAgent) -> None:
 # Missing / invalid / ambiguous input tests
 # ---------------------------------------------------------------------------
 
+@pytest.mark.safe
 def test_empty_description_rejected(agent: TriageAgent) -> None:
     with pytest.raises(ValueError):
         TriageRequest(title="Test", description="   ")
 
 
+@pytest.mark.safe
 def test_missing_title_rejected(agent: TriageAgent) -> None:
     with pytest.raises(ValueError):
         TriageRequest(title="", description="Valid description")
 
 
+@pytest.mark.safe
 def test_ambiguous_input(agent: TriageAgent) -> None:
     """Very short/ambiguous description should still produce a result with low confidence."""
     req = TriageRequest(title="Bug", description="It broke.")
@@ -193,6 +206,7 @@ def test_ambiguous_input(agent: TriageAgent) -> None:
     assert 0.0 <= res.confidence_scores.severity <= 1.0
 
 
+@pytest.mark.safe
 def test_only_title(agent: TriageAgent) -> None:
     req = TriageRequest(title="Application crashes on startup", description="Crash")
     res = agent.triage(req)
@@ -205,6 +219,7 @@ def test_only_title(agent: TriageAgent) -> None:
 # Preservation of original data
 # ---------------------------------------------------------------------------
 
+@pytest.mark.safe
 def test_original_severity_priority_preserved(agent: TriageAgent) -> None:
     req = TriageRequest(
         title="Something broke",
@@ -223,6 +238,7 @@ def test_original_severity_priority_preserved(agent: TriageAgent) -> None:
 # Historical evaluation against verified labels
 # ---------------------------------------------------------------------------
 
+@pytest.mark.database
 def test_historical_evaluation(agent: TriageAgent) -> None:
     """Evaluate triage predictions against a sample of verified historical labels."""
     df = pd.read_csv("data/processed/bugs_final.csv").fillna("")
@@ -283,6 +299,7 @@ def test_historical_evaluation(agent: TriageAgent) -> None:
 from unittest.mock import patch
 
 
+@pytest.mark.safe
 def test_derived_priority_confidence_not_floor(agent: TriageAgent) -> None:
     """When priority is derived from severity, confidence must exceed the old 5% floor."""
     req = TriageRequest(
@@ -298,6 +315,7 @@ def test_derived_priority_confidence_not_floor(agent: TriageAgent) -> None:
     )
 
 
+@pytest.mark.safe
 def test_similarity_unavailable_does_not_crash(agent: TriageAgent) -> None:
     """If ChromaDB similarity lookup fails, triage still returns a valid result."""
     with patch("backend.services.triage_agent.search_similar_bugs", side_effect=RuntimeError("boom")):
@@ -313,6 +331,7 @@ def test_similarity_unavailable_does_not_crash(agent: TriageAgent) -> None:
     assert 0.0 <= res.confidence_scores.priority <= 1.0
 
 
+@pytest.mark.safe
 def test_similarity_empty_results_does_not_crash(agent: TriageAgent) -> None:
     """Empty similarity results are handled gracefully."""
     with patch("backend.services.triage_agent.search_similar_bugs", return_value=[]):
@@ -326,6 +345,7 @@ def test_similarity_empty_results_does_not_crash(agent: TriageAgent) -> None:
     assert 0.0 <= res.confidence_scores.severity <= 1.0
 
 
+@pytest.mark.safe
 def test_single_similarity_query_per_triage(agent: TriageAgent) -> None:
     """Only one ChromaDB similarity search should be issued per triage call."""
     with patch("backend.services.triage_agent.search_similar_bugs", return_value=[]) as mock_search:
@@ -338,6 +358,7 @@ def test_single_similarity_query_per_triage(agent: TriageAgent) -> None:
     assert mock_search.call_count == 1, f"Expected 1 search call, got {mock_search.call_count}"
 
 
+@pytest.mark.safe
 def test_component_case_insensitive_voting(agent: TriageAgent) -> None:
     """Component voting should treat differing case as the same label."""
     neighbours = [
@@ -356,6 +377,7 @@ def test_component_case_insensitive_voting(agent: TriageAgent) -> None:
     assert 0.0 <= res.confidence_scores.component <= 1.0
 
 
+@pytest.mark.safe
 def test_strong_historical_consensus_override() -> None:
     """A strong historical consensus (>=0.8) may override weak keyword evidence."""
     agent = TriageAgent()
@@ -378,6 +400,7 @@ def test_strong_historical_consensus_override() -> None:
     assert 0.0 <= res.confidence_scores.severity <= 1.0
 
 
+@pytest.mark.safe
 def test_historical_disagreement_documented(agent: TriageAgent) -> None:
     """When history disagrees with weak rules, reasoning should mention conflict."""
     neighbours = [
@@ -399,6 +422,7 @@ def test_historical_disagreement_documented(agent: TriageAgent) -> None:
     assert res.analysis_status in ("completed", "partial", "insufficient_data")
 
 
+@pytest.mark.safe
 def test_response_structure_unchanged(agent: TriageAgent) -> None:
     """API response structure must remain unchanged after improvements."""
     req = TriageRequest(title="Test", description="This is a test description.")
@@ -416,6 +440,7 @@ def test_response_structure_unchanged(agent: TriageAgent) -> None:
     assert isinstance(res.analysis_status, str)
     assert isinstance(res.created_at, str)
 
+@pytest.mark.safe
 def test_response_schema_valid(agent: TriageAgent) -> None:
     req = TriageRequest(
         title="Test bug",

@@ -124,6 +124,7 @@ BUG_REPORT_FULL = {
 # Unit tests
 # ---------------------------------------------------------------------------
 
+@pytest.mark.safe
 def test_normal_submission_with_stack_trace():
     with patch("backend.services.orchestration_service.TriageAgent") as MT, \
          patch("backend.services.orchestration_service.LogAnalysisAgent") as ML:
@@ -139,6 +140,7 @@ def test_normal_submission_with_stack_trace():
     assert ctx.log_analysis is not None
 
 
+@pytest.mark.safe
 def test_description_only_submission():
     report = {"bug_id": "b2", "title": "Bug", "description": "Something broke.", "error_log": "", "stack_trace": "", "severity": "Medium"}
     with patch("backend.services.orchestration_service.TriageAgent") as MT, \
@@ -151,6 +153,7 @@ def test_description_only_submission():
     assert ctx.overall_status == "partial"
 
 
+@pytest.mark.safe
 def test_logs_only_submission():
     report = {"bug_id": "b3", "title": "", "description": "x", "error_log": "ERROR boom", "stack_trace": "", "severity": "Medium"}
     # title empty -> triage skipped
@@ -164,6 +167,7 @@ def test_logs_only_submission():
     MT.return_value.triage.assert_not_called()
 
 
+@pytest.mark.safe
 def test_submission_without_logs():
     report = {"bug_id": "b4", "title": "Bug", "description": "desc", "error_log": "", "stack_trace": "", "severity": "Low"}
     with patch("backend.services.orchestration_service.TriageAgent") as MT, \
@@ -175,6 +179,7 @@ def test_submission_without_logs():
     assert ctx.log_analysis_status.status == "insufficient_data"
 
 
+@pytest.mark.safe
 def test_triage_failure():
     report = dict(BUG_REPORT_FULL, bug_id="b5")
     with patch("backend.services.orchestration_service.TriageAgent") as MT, \
@@ -189,6 +194,7 @@ def test_triage_failure():
     assert ctx.triage is None
 
 
+@pytest.mark.safe
 def test_log_analysis_failure():
     report = dict(BUG_REPORT_FULL, bug_id="b6")
     with patch("backend.services.orchestration_service.TriageAgent") as MT, \
@@ -203,6 +209,7 @@ def test_log_analysis_failure():
     assert ctx.log_analysis is None
 
 
+@pytest.mark.safe
 def test_both_agents_failing():
     report = dict(BUG_REPORT_FULL, bug_id="b7")
     with patch("backend.services.orchestration_service.TriageAgent") as MT, \
@@ -215,6 +222,7 @@ def test_both_agents_failing():
     assert ctx.overall_status == "failed"
 
 
+@pytest.mark.safe
 def test_multiple_independent_submissions():
     for i in range(3):
         bid = f"m{i}"
@@ -230,6 +238,7 @@ def test_multiple_independent_submissions():
         assert ctx.bug_id == f"m{i}"
 
 
+@pytest.mark.safe
 def test_combined_context_retrieval():
     report = dict(BUG_REPORT_FULL, bug_id="b8")
     with patch("backend.services.orchestration_service.TriageAgent") as MT, \
@@ -243,10 +252,12 @@ def test_combined_context_retrieval():
     assert ctx.bug_id == "b8"
 
 
+@pytest.mark.safe
 def test_missing_context_returns_none():
     assert OrchestrationService().get_context("does-not-exist") is None
 
 
+@pytest.mark.safe
 def test_idempotency_and_force_reprocessing():
     report = dict(BUG_REPORT_FULL, bug_id="b9")
     with patch("backend.services.orchestration_service.TriageAgent") as MT, \
@@ -270,6 +281,7 @@ def test_idempotency_and_force_reprocessing():
         assert third.updated_at is not None
 
 
+@pytest.mark.safe
 def test_overall_status_both_insufficient():
     report = {"bug_id": "b10", "title": "Bug", "description": "desc", "error_log": "", "stack_trace": "", "severity": "Low"}
     with patch("backend.services.orchestration_service.TriageAgent") as MT, \
@@ -284,6 +296,7 @@ def test_overall_status_both_insufficient():
 # API integration tests
 # ---------------------------------------------------------------------------
 
+@pytest.mark.integration
 def test_api_normal_submission_and_context_retrieval():
     client = TestClient(app)
     payload = {
@@ -307,12 +320,14 @@ def test_api_normal_submission_and_context_retrieval():
     assert "overall_status" in data
 
 
+@pytest.mark.integration
 def test_api_missing_context_returns_404():
     client = TestClient(app)
     r = client.get("/bug-context/does-not-exist-xyz")
     assert r.status_code == 404
 
 
+@pytest.mark.integration
 def test_api_orchestrate_force_reprocessing():
     client = TestClient(app)
     payload = {
@@ -332,6 +347,7 @@ def test_api_orchestrate_force_reprocessing():
     assert fr.json()["bug_id"] == bug_id
 
 
+@pytest.mark.integration
 def test_api_existing_endpoints_still_work():
     client = TestClient(app)
     # triage

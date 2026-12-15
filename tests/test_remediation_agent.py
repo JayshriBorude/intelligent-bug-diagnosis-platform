@@ -1,3 +1,4 @@
+import pytest
 import backend.services.remediation_agent as ra
 from fastapi.testclient import TestClient
 
@@ -6,6 +7,7 @@ from backend.main import app
 client = TestClient(app)
 
 
+@pytest.mark.integration
 def test_strong_historical_evidence(monkeypatch):
     monkeypatch.setattr(ra, "search_similar_bugs", lambda q, top_k=5: [{"bug_id": "h1", "description": "x", "component": "Auth", "severity": "High", "priority": "P1", "distance": 0.1, "project": "E"}])
     monkeypatch.setattr(ra, "_load_resolutions", lambda: {"h1": "FIXED"})
@@ -16,6 +18,7 @@ def test_strong_historical_evidence(monkeypatch):
     assert len(data["recommendations"]) >= 1
 
 
+@pytest.mark.integration
 def test_root_cause_hypotheses(monkeypatch):
     monkeypatch.setattr(ra, "search_similar_bugs", lambda q, top_k=5: [])
     # inject root cause via monkeypatch OrchestrationService
@@ -32,6 +35,7 @@ def test_root_cause_hypotheses(monkeypatch):
     assert any("root cause" in r["title"].lower() or "Address suspected" in r["title"] for r in resp.json()["recommendations"])
 
 
+@pytest.mark.integration
 def test_duplicate_matches(monkeypatch):
     monkeypatch.setattr(ra, "search_similar_bugs", lambda q, top_k=5: [])
     class FakeDup:
@@ -47,6 +51,7 @@ def test_duplicate_matches(monkeypatch):
     assert any("Leverage related" in r["title"] for r in resp.json()["recommendations"])
 
 
+@pytest.mark.integration
 def test_conflicting_evidence(monkeypatch):
     monkeypatch.setattr(ra, "search_similar_bugs", lambda q, top_k=5: [{"bug_id": "h1", "description": "x", "component": "DB", "severity": "High", "priority": "P1", "distance": 0.8, "project": "E"}])
     monkeypatch.setattr(ra, "_load_resolutions", lambda: {})
@@ -54,6 +59,7 @@ def test_conflicting_evidence(monkeypatch):
     assert resp.status_code == 200
 
 
+@pytest.mark.integration
 def test_insufficient_evidence(monkeypatch):
     monkeypatch.setattr(ra, "search_similar_bugs", lambda q, top_k=5: [])
     monkeypatch.setattr("backend.services.orchestration_service.OrchestrationService.get_context", lambda self, bid: None)
@@ -62,6 +68,7 @@ def test_insufficient_evidence(monkeypatch):
     assert resp.json()["overall_status"] == "insufficient_evidence"
 
 
+@pytest.mark.integration
 def test_missing_upstream(monkeypatch):
     monkeypatch.setattr(ra, "search_similar_bugs", lambda q, top_k=5: [])
     monkeypatch.setattr("backend.services.orchestration_service.OrchestrationService.get_context", lambda self, bid: None)
@@ -69,6 +76,7 @@ def test_missing_upstream(monkeypatch):
     assert resp.status_code == 200
 
 
+@pytest.mark.integration
 def test_chromadb_failure(monkeypatch):
     def boom(q, top_k=5):
         raise RuntimeError("down")
@@ -78,12 +86,14 @@ def test_chromadb_failure(monkeypatch):
     assert resp.status_code == 200
 
 
+@pytest.mark.safe
 def test_missing_csv(monkeypatch, tmp_path):
     monkeypatch.setattr(ra, "CSV_PATH", tmp_path / "nope.csv")
     ra._resolution_cache = None
     assert ra._load_resolutions() == {}
 
 
+@pytest.mark.integration
 def test_confidence_boundaries(monkeypatch):
     monkeypatch.setattr(ra, "search_similar_bugs", lambda q, top_k=5: [{"bug_id": "h1", "description": "x", "component": "Auth", "severity": "High", "priority": "P1", "distance": 0.1, "project": "E"}])
     monkeypatch.setattr(ra, "_load_resolutions", lambda: {})
@@ -93,6 +103,7 @@ def test_confidence_boundaries(monkeypatch):
         assert 0.0 <= r["confidence_score"] <= 1.0
 
 
+@pytest.mark.integration
 def test_structured_response(monkeypatch):
     monkeypatch.setattr(ra, "search_similar_bugs", lambda q, top_k=5: [])
     monkeypatch.setattr("backend.services.orchestration_service.OrchestrationService.get_context", lambda self, bid: None)
@@ -103,6 +114,7 @@ def test_structured_response(monkeypatch):
     assert "storage_status" in data
 
 
+@pytest.mark.integration
 def test_backward_compat(monkeypatch):
     monkeypatch.setattr(ra, "search_similar_bugs", lambda q, top_k=5: [])
     monkeypatch.setattr("backend.services.orchestration_service.OrchestrationService.get_context", lambda self, bid: None)
@@ -111,6 +123,7 @@ def test_backward_compat(monkeypatch):
     assert isinstance(resp.json(), list)
 
 
+@pytest.mark.integration
 def test_exception_handling(monkeypatch):
     monkeypatch.setattr(ra, "search_similar_bugs", lambda q, top_k=5: [{"bug_id": "h1", "description": "x", "component": "Auth", "severity": "High", "priority": "P1", "distance": 0.1, "project": "E"}])
     class FakeLA:

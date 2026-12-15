@@ -116,3 +116,31 @@ The persistence test confirms that the Bug Submission Module can store and retri
 - Duplicate metrics mock-based only (real precision/recall not measured on labelled pairs)
 - RAG hit-rate against independent labels not measured
 - Per-agent timing single-run (n=3), no averaging over diverse inputs
+
+## Test isolation and classification (Phase A/B/C)
+
+`tests/conftest.py` guarantees hermetic execution under the default run:
+`MONGODB_URL` is scrubbed to `""` at conftest import (before any backend
+import loads `backend/.env`), `pymongo.MongoClient` is guarded to raise on
+any connection attempt, ChromaDB retrieval runs against an in-memory
+`FakeChromaCollection` in every importing namespace, `UPLOAD_DIR` is
+redirected to per-test `tmp_path`, and agent/orchestration/knowledge state
+is reset between tests.
+
+Every test carries exactly one marker (registered in `pytest.ini`):
+
+- `safe` (59) — fully isolated unit tests with mocked/fake boundaries.
+- `integration` (61) — full-stack HTTP/orchestration tests on in-memory
+  fakes and temporary resources only.
+- `database` (10) — opt-in tests requiring real MongoDB/ChromaDB or actual
+  persistent datasets (analytics CSV/Mongo reads, real-RAG hit rate,
+  real-timing measurement, historical triage evaluations). Excluded from
+  the default run and never run implicitly.
+
+Commands:
+
+```powershell
+python -m pytest -q                                  # default: safe or integration (120 tests)
+python -m pytest --collect-only -q -m database       # list the 10 opt-in database tests (do not run in CI)
+python -m pytest -m database -q                      # explicit opt-in only, against real data
+```

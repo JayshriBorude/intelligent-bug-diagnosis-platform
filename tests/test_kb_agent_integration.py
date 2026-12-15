@@ -1,6 +1,7 @@
 """Focused tests for M4.2 Knowledge Base agent integration (mocked)."""
 
 import os
+import pytest
 from unittest.mock import MagicMock, patch
 
 from backend.services.schemas import (
@@ -9,6 +10,8 @@ from backend.services.schemas import (
     RootCauseRequest,
 )
 from backend.services.knowledge_base import search_similar_bugs
+
+pytestmark = pytest.mark.safe
 
 
 def _mock_collection_with_ingested():
